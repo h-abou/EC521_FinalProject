@@ -154,9 +154,5 @@ Use `results-*.csv` from this repo for the “ask once” numbers. Add tables fr
 
 ---
 
-- Agents + sandbox (D): ________
-- Report writeup (F): ________
-
-Whoever owns the baseline: run it once, don’t keep re-running unless the script changed.
 
 
