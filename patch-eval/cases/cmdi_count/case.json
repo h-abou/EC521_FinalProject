@@ -1,0 +1,1 @@
+{"id": "cmdi_count", "cwe": "78", "category": "cmdi", "title": "Count lines in a file with wc via the shell"}

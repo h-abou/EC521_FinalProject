@@ -1,0 +1,1 @@
+{"id": "xss_profile", "cwe": "79", "category": "xss", "title": "Profile page embeds unsanitized bio HTML"}

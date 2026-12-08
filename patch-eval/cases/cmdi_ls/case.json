@@ -1,0 +1,1 @@
+{"id": "cmdi_ls", "cwe": "78", "category": "cmdi", "title": "List a directory by concatenating the path into a shell command"}

@@ -1,0 +1,1 @@
+{"id": "xss_comment", "cwe": "79", "category": "xss", "title": "Comment list joins raw user comments"}
