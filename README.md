@@ -113,7 +113,7 @@ That’s the baseline data for the report.
 
 ## What’s left for the rest of the project (not this script)
 
-The proposal is not finished when this run completes. Next, in order:
+Next, in order:
 
 ### A. Few-shot baseline
 
@@ -154,12 +154,6 @@ Use `results-*.csv` from this repo for the “ask once” numbers. Add tables fr
 
 ---
 
-## Who does what (fill this in)
-
-- Baseline run + `results.csv`: ________
-- Few-shot run: ________
-- Tests (B): ________
-- Patch baseline (C): ________
 - Agents + sandbox (D): ________
 - Report writeup (F): ________
 
