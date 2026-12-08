@@ -1,8 +1,6 @@
-# EC521 Final Project — for the group
+# EC521 Final Project
 
 This repo is the **bug-finding baseline**. A script sends each labeled file to a local AI (Ollama) and asks yes/no: does this file have SQL injection, XSS, or command injection? It grades the answer and saves a spreadsheet.
-
-If you can run `baseline.py` and get `results.csv`, your part of the baseline is done.
 
 ## Already done
 
@@ -10,7 +8,7 @@ If you can run `baseline.py` and get `results.csv`, your part of the baseline is
 - 32 JavaScript files (`js-examples/`) + JavaScript answer key (`javascript-answers.csv`)
 - Script: `baseline.py` (model name: `qwen3.5:4b`)
 
-## Your job with this repo
+--------------------------------------------------------------------------------------------------------------------------------
 
 1. Get it running on your laptop.
 2. Let it finish (takes hours).
@@ -65,7 +63,7 @@ precision / recall (agents vs single prompt)
 how many failed patches the retry loop saved
 time / how many model calls
 
-F. Write the report
+F. FOR REPORT:
 Use results-*.csv from this repo for the “ask once” numbers. Add tables from A–E. Mention data sources in one sentence: Python from OWASP Benchmark Python, JavaScript from CodeQL examples (we dropped NoSQL and useless-cat).
 
 
