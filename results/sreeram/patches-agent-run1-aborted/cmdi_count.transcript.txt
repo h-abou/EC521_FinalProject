@@ -1,0 +1,107 @@
+=== AUDITOR ===
+{
+  "vulnerable": true,
+  "function": "line_count",
+  "line": 4,
+  "sink": "subprocess.check_output(\"wc -l \" + path, shell=True, text=True)",
+  "explanation": "An attacker can inject arbitrary commands by passing a malicious file path that includes shell metacharacters.",
+  "fix": "Pass the file path as a separate argument in a list and set shell=False to prevent shell interpretation."
+}
+
+=== PATCHER attempt 1 ===
+```python
+import subprocess
+
+
+def line_count(path):
+    output = subprocess.check_output(["wc", "-l", path], shell=False, text=True)
+    return int(output.strip().split()[0])
+```
+
+=== SANDBOX attempt 1: broken ===
+E
+======================================================================
+ERROR: test_counts_lines (__main__.Functional.test_counts_lines)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\sreer\AppData\Local\Temp\patch-eval-hvwx2y5p\test_functional.py", line 14, in test_counts_lines
+    self.assertEqual(app.line_count(path), 3)
+                     ^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sreer\AppData\Local\Temp\patch-eval-hvwx2y5p\app.py", line 5, in line_count
+    output = subprocess.check_output(["wc", "-l", path], shell=False, text=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sreer\AppData\Local\Programs\Python\Python311\Lib\subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sreer\AppData\Local\Programs\Python\Python311\Lib\subprocess.py", line 548, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\sreer\AppData\Local\Programs\Python\Python311\Lib\subprocess.py", line 1026, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+  File "C:\Users\sreer\AppData\Local\Programs\Python\Python311\Lib\subprocess.py", line 1538, in _execute_child
+    hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [WinError 2] The system cannot find the file specified
+
+----------------------------------------------------------------------
+Ran 1 test in 0.043s
+
+FAILED (errors=1)
+
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.025s
+
+OK
+
+
+=== PATCHER attempt 2 ===
+
+
+=== SANDBOX attempt 2: broken ===
+E
+======================================================================
+ERROR: test_counts_lines (__main__.Functional.test_counts_lines)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\sreer\AppData\Local\Temp\patch-eval-kjcot36a\test_functional.py", line 14, in test_counts_lines
+    self.assertEqual(app.line_count(path), 3)
+                     ^^^^^^^^^^^^^^
+AttributeError: module 'app' has no attribute 'line_count'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.006s
+
+FAILED (errors=1)
+
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+OK
+
+
+=== PATCHER attempt 3 ===
+
+
+=== SANDBOX attempt 3: broken ===
+E
+======================================================================
+ERROR: test_counts_lines (__main__.Functional.test_counts_lines)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\sreer\AppData\Local\Temp\patch-eval-qy0tuqg3\test_functional.py", line 14, in test_counts_lines
+    self.assertEqual(app.line_count(path), 3)
+                     ^^^^^^^^^^^^^^
+AttributeError: module 'app' has no attribute 'line_count'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.007s
+
+FAILED (errors=1)
+
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+OK

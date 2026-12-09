@@ -1,0 +1,16 @@
+cmdi_count     patched          (265s)
+cmdi_echo      patched          (241s)
+cmdi_ls        patched          (252s)
+sqli_books     patched          (123s)
+sqli_login     patched          (107s)
+sqli_search    broken           (110s)
+xss_comment    patched          (121s)
+xss_hello      patched          (90s)
+xss_profile    patched          (102s)
+
+patched          8/9
+still_vulnerable 0/9
+broken           1/9
+error            0/9
+patch failure rate: 11%
+results saved to C:\EC521_project\EC521_FinalProject\patch-eval\results-patch-baseline.csv

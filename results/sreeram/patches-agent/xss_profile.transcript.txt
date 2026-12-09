@@ -1,0 +1,30 @@
+=== AUDITOR ===
+{
+  "vulnerable": true,
+  "function": "profile_page",
+  "line": 2,
+  "sink": "<h1>\" + name + \"</h1><div class=\\\"bio\\\">\" + bio + \"</div>\"",
+  "explanation": "An attacker can inject malicious JavaScript code via the user inputs which will be rendered directly in the browser.",
+  "fix": "Escape all user inputs using an HTML escaping library like html.escape() before concatenating them into the string."
+}
+
+=== PATCHER attempt 1 ===
+```python
+from html import escape
+
+def profile_page(name, bio):
+    return "<h1>" + escape(name) + "</h1><div class=\"bio\">" + escape(bio) + "</div>"
+```
+
+=== SANDBOX attempt 1: patched ===
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK

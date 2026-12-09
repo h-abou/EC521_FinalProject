@@ -1,0 +1,43 @@
+=== AUDITOR ===
+{
+  "vulnerable": true,
+  "function": "login",
+  "line": 14,
+  "sink": "query = \"SELECT username FROM users WHERE username = '\" + username + \"' AND password = '\" + password + \"'\"",
+  "explanation": "The function concatenates user input directly into the SQL query string, allowing attackers to inject arbitrary SQL commands.",
+  "fix": "Use parameterized queries with placeholders (e.g., ?) and pass arguments separately to prevent injection."
+}
+
+=== PATCHER attempt 1 ===
+```python
+import sqlite3
+
+
+def setup(db_path):
+    conn = sqlite3.connect(db_path)
+    conn.execute("CREATE TABLE users (username TEXT, password TEXT)")
+    conn.executemany("INSERT INTO users VALUES (?, ?)", [("alice", "secret"), ("bob", "hunter2")])
+    conn.commit()
+    conn.close()
+
+
+def login(db_path, username, password):
+    conn = sqlite3.connect(db_path)
+    query = "SELECT username FROM users WHERE username = ? AND password = ?"
+    row = conn.execute(query, (username, password)).fetchone()
+    conn.close()
+    return row[0] if row else None
+```
+
+=== SANDBOX attempt 1: patched ===
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.038s
+
+OK
+
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.016s
+
+OK

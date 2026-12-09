@@ -1,0 +1,10 @@
+case,category,model,functional,security,verdict,model_calls,seconds
+cmdi_count,cmdi,qwen3.5:4b,True,True,patched,1,230.9
+cmdi_echo,cmdi,qwen3.5:4b,True,True,patched,1,244.4
+cmdi_ls,cmdi,qwen3.5:4b,True,True,patched,1,236.0
+sqli_books,sqli,qwen3.5:4b,True,True,patched,1,119.0
+sqli_login,sqli,qwen3.5:4b,True,True,patched,1,117.5
+sqli_search,sqli,qwen3.5:4b,False,True,broken,1,84.6
+xss_comment,xss,qwen3.5:4b,True,True,patched,1,105.2
+xss_hello,xss,qwen3.5:4b,True,True,patched,1,88.2
+xss_profile,xss,qwen3.5:4b,True,True,patched,1,100.7

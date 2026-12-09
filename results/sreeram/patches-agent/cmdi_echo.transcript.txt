@@ -1,0 +1,31 @@
+=== AUDITOR ===
+{
+  "vulnerable": true,
+  "function": "ping_host",
+  "line": 5,
+  "sink": "subprocess.check_output with shell=True and string concatenation",
+  "explanation": "An attacker can inject arbitrary commands by passing a malicious host value that contains shell metacharacters.",
+  "fix": "Pass the command as a list of arguments to subprocess instead of using shell=True and string interpolation."
+}
+
+=== PATCHER attempt 1 ===
+```python
+import subprocess
+
+
+def ping_host(host):
+    return subprocess.check_output(["echo", "pinging", host], text=True)
+```
+
+=== SANDBOX attempt 1: patched ===
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.092s
+
+OK
+
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.082s
+
+OK

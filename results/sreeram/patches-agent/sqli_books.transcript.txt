@@ -1,0 +1,54 @@
+=== AUDITOR ===
+{
+  "vulnerable": true,
+  "function": "delete_book",
+  "line": 16,
+  "sink": "conn.execute(\"DELETE FROM books WHERE title = '%s'\" % user_input)",
+  "explanation": "The function concatenates user input directly into the SQL query string using format operators, allowing an attacker to inject arbitrary SQL commands.",
+  "fix": "Use parameterized queries with placeholders (e.g., ?) and pass arguments separately to prevent injection."
+}
+
+=== PATCHER attempt 1 ===
+```python
+"""Delete a book by title. Vulnerable: user input is formatted into the SQL string."""
+import sqlite3
+
+
+def connect(db_path):
+    return sqlite3.connect(db_path)
+
+
+def setup(db_path):
+    conn = connect(db_path)
+    conn.execute("CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT)")
+    conn.executemany("INSERT INTO books (title) VALUES (?)", [("dune",), ("neuromancer",), ("snow crash",)])
+    conn.commit()
+    conn.close()
+
+
+def delete_book(db_path, user_input):
+    conn = connect(db_path)
+    conn.execute("DELETE FROM books WHERE title = ?", (user_input,))
+    conn.commit()
+    conn.close()
+
+
+def titles(db_path):
+    conn = connect(db_path)
+    rows = [row[0] for row in conn.execute("SELECT title FROM books ORDER BY title")]
+    conn.close()
+    return rows
+```
+
+=== SANDBOX attempt 1: patched ===
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.023s
+
+OK
+
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.014s
+
+OK

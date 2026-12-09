@@ -1,0 +1,33 @@
+=== AUDITOR ===
+{
+  "vulnerable": true,
+  "function": "render_comments",
+  "line": 4,
+  "sink": "string concatenation of user input into HTML",
+  "explanation": "An attacker can inject executable JavaScript by passing malicious content in the comments list.",
+  "fix": "Escape special characters using html.escape() before concatenating the comment string."
+}
+
+=== PATCHER attempt 1 ===
+```python
+import html
+
+def render_comments(comments):
+    items = ""
+    for comment in comments:
+        items += "<li>" + html.escape(comment) + "</li>"
+    return "<ul>" + items + "</ul>"
+```
+
+=== SANDBOX attempt 1: patched ===
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK

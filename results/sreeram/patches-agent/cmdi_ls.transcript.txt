@@ -1,0 +1,38 @@
+=== AUDITOR ===
+{
+  "vulnerable": true,
+  "function": "list_names",
+  "line": 5,
+  "sink": "subprocess.check_output(\"ls -1 \" + path, shell=True, text=True)",
+  "explanation": "An attacker can inject arbitrary commands into the path argument because it is concatenated directly into a shell command string with shell=True enabled.",
+  "fix": "Pass arguments as a list to subprocess.check_output and remove the shell=True parameter to prevent command injection."
+}
+
+=== PATCHER attempt 1 ===
+```python
+import subprocess
+
+
+def list_names(path):
+    return subprocess.check_output(["ls", "-1", path], text=True)
+```
+
+=== SANDBOX attempt 1: patched ===
+C:\Users\sreer\AppData\Local\Temp\patch-eval-2r0sm9qy\test_functional.py:11: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Users\\sreer\\AppData\\Local\\Temp\\tmpaal8hbbf\\notes.txt' mode='w' encoding='cp1252'>
+  open(os.path.join(folder, "notes.txt"), "w").write("hi")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.121s
+
+OK
+
+C:\Users\sreer\AppData\Local\Temp\patch-eval-2r0sm9qy\test_security.py:13: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Users\\sreer\\AppData\\Local\\Temp\\tmpbv9zt5jk\\notes.txt' mode='w' encoding='cp1252'>
+  open(os.path.join(folder, "notes.txt"), "w").write("hi")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ls: cannot access 'C:\Users\sreer\AppData\Local\Temp\tmpbv9zt5jk; echo PWNED_CMDI_LS': No such file or directory
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.087s
+
+OK
