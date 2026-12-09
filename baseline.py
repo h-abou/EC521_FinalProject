@@ -11,7 +11,7 @@ RESULTS_FILE = "results.csv"
 def code_path(language, name, cwe):
     if language == "python":
         return f"BenchmarkPython/testcode/{name}.py"
-        return f"js-examples/{name}.js"
+    return f"js-examples/{name}.js"
 
 
 def ask(question):
