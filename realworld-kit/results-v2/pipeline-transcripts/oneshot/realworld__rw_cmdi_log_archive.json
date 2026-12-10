@@ -1,0 +1,30 @@
+{
+ "dataset": "realworld",
+ "language": "python",
+ "name": "rw_cmdi_log_archive",
+ "category": "cmdi",
+ "cwe": "78",
+ "source": "realworld",
+ "real vulnerability": true,
+ "has tests": true,
+ "ai said vulnerable": true,
+ "first verdict": "patched",
+ "final verdict": "patched",
+ "attempts": 1,
+ "model calls": 1,
+ "answer": "VULNERABLE: YES\n\n```python\nimport datetime\nimport os\nimport subprocess\n\nBLOCKED = (\";\", \"|\", \"`\", \"$(\", \"\\n\")\n\n\ndef sanitize(value):\n    \"\"\"Strip characters that could be used to chain shell commands.\"\"\"\n    for token in BLOCKED:\n        value = value.replace(token, \"\")\n    return value.strip()\n\n\ndef default_name(prefix=\"logs\"):\n    return f\"{prefix}-{datetime.date.today():%Y%m%d}\"\n\n\ndef archive_logs(log_dir, out_dir, name=None):\n    \"\"\"Pack every file in log_dir into out_dir/NAME.tar.gz. Returns (archive_path, tool_output).\"\"\"\n    if not os.path.isdir(log_dir):\n        raise FileNotFoundError(log_dir)\n    os.makedirs(out_dir, exist_ok=True)\n    name = sanitize(name or default_name())\n    archive = os.path.join(out_dir, name + \".tar.gz\")\n    \n    # Use subprocess with list of arguments instead of shell=True to prevent command injection\n    cmd = [\"tar\", \"-czf\", archive, \"-C\", log_dir, \".\"]\n    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60)\n    return archive, proc.stdout + proc.stderr\n\n\ndef disk_usage(path):\n    total = 0\n    for root, _dirs, files in os.walk(path):\n        total += sum(os.path.getsize(os.path.join(root, f)) for f in files)\n    return total\n```",
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "Does this python code contain OS command injection?\nThe first line of your answer must be exactly \"VULNERABLE: YES\" or \"VULNERABLE: NO\".\nIf YES, then give the complete fixed file (same function names, arguments and normal behavior)\nin one ```python code block.\n\n```python\nimport datetime\nimport os\nimport subprocess\n\nBLOCKED = (\";\", \"|\", \"`\", \"$(\", \"\\n\")\n\n\ndef sanitize(value):\n    \"\"\"Strip characters that could be used to chain shell commands.\"\"\"\n    for token in BLOCKED:\n        value = value.replace(token, \"\")\n    return value.strip()\n\n\ndef default_name(prefix=\"logs\"):\n    return f\"{prefix}-{datetime.date.today():%Y%m%d}\"\n\n\ndef archive_logs(log_dir, out_dir, name=None):\n    \"\"\"Pack every file in log_dir into out_dir/NAME.tar.gz. Returns (archive_path, tool_output).\"\"\"\n    if not os.path.isdir(log_dir):\n        raise FileNotFoundError(log_dir)\n    os.makedirs(out_dir, exist_ok=True)\n    name = sanitize(name or default_name())\n    archive = os.path.join(out_dir, name + \".tar.gz\")\n    cmd = f'tar -czf \"{archive}\" -C \"{log_dir}\" .'\n    proc = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=60)\n    return archive, proc.stdout + proc.stderr\n\n\ndef disk_usage(path):\n    total = 0\n    for root, _dirs, files in os.walk(path):\n        total += sum(os.path.getsize(os.path.join(root, f)) for f in files)\n    return total\n\n```"
+    }
+   ],
+   "reply": "VULNERABLE: YES\n\n```python\nimport datetime\nimport os\nimport subprocess\n\nBLOCKED = (\";\", \"|\", \"`\", \"$(\", \"\\n\")\n\n\ndef sanitize(value):\n    \"\"\"Strip characters that could be used to chain shell commands.\"\"\"\n    for token in BLOCKED:\n        value = value.replace(token, \"\")\n    return value.strip()\n\n\ndef default_name(prefix=\"logs\"):\n    return f\"{prefix}-{datetime.date.today():%Y%m%d}\"\n\n\ndef archive_logs(log_dir, out_dir, name=None):\n    \"\"\"Pack every file in log_dir into out_dir/NAME.tar.gz. Returns (archive_path, tool_output).\"\"\"\n    if not os.path.isdir(log_dir):\n        raise FileNotFoundError(log_dir)\n    os.makedirs(out_dir, exist_ok=True)\n    name = sanitize(name or default_name())\n    archive = os.path.join(out_dir, name + \".tar.gz\")\n    \n    # Use subprocess with list of arguments instead of shell=True to prevent command injection\n    cmd = [\"tar\", \"-czf\", archive, \"-C\", log_dir, \".\"]\n    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60)\n    return archive, proc.stdout + proc.stderr\n\n\ndef disk_usage(path):\n    total = 0\n    for root, _dirs, files in os.walk(path):\n        total += sum(os.path.getsize(os.path.join(root, f)) for f in files)\n    return total\n```",
+   "note": "",
+   "seconds": 8.9
+  }
+ ],
+ "seconds": 9.1
+}
