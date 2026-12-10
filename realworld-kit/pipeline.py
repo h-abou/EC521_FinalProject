@@ -41,6 +41,7 @@ BUG = {"sqli": "SQL injection", "xss": "cross-site scripting (XSS)", "cmdi": "OS
 
 # ------------------------------------------------------------------ model
 CALL_LIMIT = int(os.environ.get("EC521_CALL_LIMIT", "240"))  # seconds per AI call; over the limit = no answer
+EMPTY_RETRIES = int(os.environ.get("EC521_EMPTY_RETRIES", "0"))  # v2 runs set 2
 
 
 def ask(messages, timeout=CALL_LIMIT):
@@ -57,15 +58,22 @@ class Counter:
         self.log = []                       # every prompt and reply, saved for the report
 
     def __call__(self, messages):
-        self.calls += 1
-        t = time.time()
-        try:
-            answer = ask(messages)
-            note = ""
-        except Exception as exc:          # timeout or connection error -> no answer (no retry)
-            answer, note = "", f"no answer: {exc}"
-        self.log.append({"prompt": [dict(m) for m in messages], "reply": answer, "note": note,
-                         "seconds": round(time.time() - t, 1)})
+        # v2: EC521_EMPTY_RETRIES > 0 asks again when the reply is empty (thinking only, or over the time limit).
+        # Every try is counted as a model call and logged. Default 0 = the original behaviour.
+        for attempt in range(EMPTY_RETRIES + 1):
+            self.calls += 1
+            t = time.time()
+            try:
+                answer = ask(messages)
+                note = ""
+            except Exception as exc:          # timeout or connection error -> no answer
+                answer, note = "", f"no answer: {exc}"
+            if attempt:
+                note = (note + f" (empty-reply retry {attempt})").strip()
+            self.log.append({"prompt": [dict(m) for m in messages], "reply": answer, "note": note,
+                             "seconds": round(time.time() - t, 1)})
+            if answer.strip():
+                break
         return answer
 
 
