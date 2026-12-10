@@ -1,19 +1,21 @@
 # EC521 Final Project
 
-This repo measures one local model (`qwen3.5:4b` through Ollama) on three web bugs: SQL injection, XSS, and command injection.
+Can a team of AI helpers find and fix web security bugs better than asking an AI once?
 
-There are two jobs:
+Everything uses one local model, `qwen3.5:4b`, through Ollama. Three bug types: SQL injection, cross-site scripting (XSS) and command injection.
 
-1. **Quiz.** The model only reads code and answers YES or NO. It does not run the code.
-2. **Fix.** The model rewrites a small program. Tests then check that normal use still works and the attack is blocked.
+The project has two halves, and each one compares "ask once" against "the team":
 
-Everyone must use the same model: `qwen3.5:4b`.
+| | Ask once | The team |
+|---|---|---|
+| **Find bugs** (157 files) | `baseline.py`, `fewshot.py` | `agent_detect.py` |
+| **Fix bugs** (9 programs) | `patch-eval/patch_baseline.py` | `patch-eval/agent_loop.py` |
 
-## The two sets of files
+## The test files
 
-**Original snippets (quiz only).** About 125 Python files from OWASP Benchmark for Python, and 32 JavaScript files from CodeQL. These are Flask routes and incomplete examples. They cannot be executed by themselves, so they are not used for patches. Scripts: `baseline.py` (ask once) and `fewshot.py` (ask with examples).
+**157 files for finding bugs.** 125 Python files from [OWASP Benchmark for Python](https://github.com/OWASP-Benchmark/BenchmarkPython) (`BenchmarkPython/`, a submodule) and 32 JavaScript files from GitHub's CodeQL examples (`js-examples/`). The answer keys are `BenchmarkPython/expectedresults-0.1.csv` and `javascript-answers.csv`. Many of the JavaScript files contain comments like `// BAD:` that give the answer away, so every script strips those comments before showing the code to the model (see `datasets.py`).
 
-**Nine runnable programs (quiz and fixes).** In `patch-eval/cases/`. Each folder has `vuln.py` (bug), `fixed.py` (a known-good repair), `test_functional.py`, and `test_security.py`. The TA approved using these nine for patch scores. Detection on these same nine is what we compare against the fixer.
+**9 programs for fixing bugs.** In `patch-eval/cases/`, three per bug type. Each folder has `vuln.py` (the bug), `fixed.py` (a known-good fix), `test_functional.py` (normal use still works) and `test_security.py` (the attack is blocked). The 157 files above can't run on their own, so fixes are scored on these 9 instead.
 
 | Case | Bug | What varies |
 |---|---|---|
@@ -27,134 +29,89 @@ Everyone must use the same model: `qwen3.5:4b`.
 | `cmdi_echo` | Command injection | A host name is concatenated into `echo` through the shell |
 | `cmdi_count` | Command injection | A path is concatenated into `wc -l` through the shell |
 
-Three bug types, three different shapes of each.
+## How the team works
 
-## Install
+**Finding bugs** (`agent_detect.py`), for each file:
 
-Python 3, and [Ollama](https://ollama.com) open in the background.
+1. Code scan, no AI: Python's parser (AST) lists calls to risky functions such as `cursor.execute` or `subprocess.run`. For JavaScript, a pattern search does the same.
+2. Auditor: the model reads the code and the risky lines and writes a JSON report (vulnerable or not, where the input comes from, the dangerous line, why).
+3. Verifier: if the auditor says "vulnerable", a second call checks the claim and answers CONFIRMED or REJECTED. This is meant to cut false alarms.
 
-```bash
-ollama pull qwen3.5:4b
-ollama list
-```
+The results file keeps the auditor's answer and the final answer, so you can show what the verifier adds.
 
-Clone this repo (the Python benchmark is a submodule):
+**Fixing bugs** (`patch-eval/agent_loop.py`), for each program:
 
-```bash
-git clone --recurse-submodules https://github.com/h-abou/EC521_FinalProject.git
-cd EC521_FinalProject
-```
+1. Auditor: writes a JSON report (function, line, dangerous call, how to fix it).
+2. Patcher: rewrites the file from the report.
+3. Sandbox: runs the functional and security tests on the new file in a temporary folder.
+4. Retry loop: if the tests fail, the result and test output go back to the patcher, for up to 2 more tries.
 
-If `BenchmarkPython` is empty:
+## Setup
 
-```bash
-git submodule update --init --recursive
-```
+Use a Mac or Linux machine. On Windows, `cmdi_ls` fails even with a correct fix, because Windows has no `ls` command.
 
-If that still fails:
+1. Install Python 3 and [Ollama](https://ollama.com), and keep the Ollama app open.
+2. Get the model:
 
-```bash
-rm -rf BenchmarkPython
-git clone https://github.com/OWASP-Benchmark/BenchmarkPython
-```
+   ```bash
+   ollama pull qwen3.5:4b
+   ollama list        # qwen3.5:4b must be listed
+   ```
 
-## What to run, in order
+3. Clone the repo with the Python benchmark:
 
-Run one script at a time. Do not run two while Ollama is busy. Plug the laptop in.
+   ```bash
+   git clone --recurse-submodules https://github.com/h-abou/EC521_FinalProject.git
+   cd EC521_FinalProject
+   ls BenchmarkPython/testcode | head    # must not be empty
+   ```
 
-### 1. Quiz on the original snippets (optional extra table)
+   If it's empty, run `git submodule update --init --recursive`.
 
-Ask once. This is the long run (about 157 files):
+## Run everything, in order
 
-```bash
-python3 baseline.py 2>&1 | tee run-log.txt
-```
+Run one script at a time, since the model can only do one job at a time. Keep the laptop plugged in and stop it from sleeping. Each script prints its scores at the end and saves a CSV.
 
-Ask with examples. Skips the 6 JavaScript files used as examples:
+| # | Command (from the project folder) | What it does | Output | Rough time |
+|---|---|---|---|---|
+| 0 | `python3 patch-eval/run_eval.py` | Checks the tests themselves, no AI. Every `vuln.py` must show `still_vulnerable` and every `fixed.py` `patched`. | `patch-eval/results-patch.csv` | 1 minute |
+| 1 | `python3 baseline.py` | Find bugs, ask once | `results.csv` | hours |
+| 2 | `python3 fewshot.py` | Find bugs, ask once with examples (skips the 6 example files) | `results-fewshot.csv` | hours |
+| 3 | `python3 agent_detect.py` | Find bugs, the team | `results-agent-detect.csv` | longest (up to 2 calls per file) |
+| 4 | `python3 baseline_nine.py` | Optional: find bugs, ask once, on the 9 programs (18 files) | `results-nine.csv` | minutes |
+| 5 | `python3 fewshot_nine.py` | Optional: same with examples | `results-nine-fewshot.csv` | minutes |
+| 6 | `cd patch-eval && python3 patch_baseline.py` | Fix bugs, ask once | `patch-eval/results-patch-baseline.csv`, fixes in `patch-eval/patches/` | ~30 minutes |
+| 7 | `cd patch-eval && python3 agent_loop.py` | Fix bugs, the team with retries | `patch-eval/results-agent.csv`, fixes and full transcripts in `patch-eval/patches-agent/` | ~1 hour |
 
-```bash
-python3 fewshot.py 2>&1 | tee fewshot-log.txt
-```
+Tips:
 
-Keep `results.csv` and `results-fewshot.csv`. Rename them with your name before another run, because a new run overwrites the file.
+- Add `2>&1 | tee <name>-log.txt` to any command to keep a copy of what it prints.
+- `baseline.py` and `fewshot.py` start their CSV over on every run. `agent_detect.py` picks up where it stopped, so to start it from scratch, delete `results-agent-detect.csv` first.
+- If the model times out on one file, the scripts note the error and move on. Check the "empty or error" count each script prints at the end.
 
-### 2. Quiz on the same 9 programs used for fixes
+## What goes in the report
 
-18 files: each program's `vuln.py` (vulnerable) and `fixed.py` (safe).
-
-```bash
-python3 baseline_nine.py 2>&1 | tee nine-log.txt
-python3 fewshot_nine.py 2>&1 | tee nine-fewshot-log.txt
-```
-
-Writes `results-nine.csv` and `results-nine-fewshot.csv`.
-
-`fewshot_nine.py` shows tiny examples written inside the script. It does not show the 9 programs as examples.
-
-### 3. Check that the tests themselves are right
-
-This does not call the model. It should print `still_vulnerable` for every `vuln.py` and `patched` for every `fixed.py`.
-
-```bash
-python3 patch-eval/run_eval.py
-```
-
-### 4. One-shot patch
-
-The model rewrites each `vuln.py` once. Tests score the rewrite.
-
-```bash
-python3 patch_nine.py 2>&1 | tee patch-log.txt
-```
-
-Fixes land in `patch-eval/patches/`. Scores land in `results-patches.csv`.
-
-| verdict | meaning |
+| Proposal metric | Where it comes from |
 |---|---|
-| patched | normal use works and the attack is blocked |
-| still_vulnerable | normal use works, attack still works |
-| broken | normal use broke |
-| error | no code came back, or the tests crashed |
+| Detection precision and recall, ask once | `results.csv`, `results-fewshot.csv` |
+| Precision and recall improvement from the team | `results-agent-detect.csv` (auditor only and full team) against step 1 |
+| Patch failure rate, ask once | `patch-eval/results-patch-baseline.csv` (share not `patched`) |
+| Patch pass rate, the team | `patch-eval/results-agent.csv`, `final_verdict` column |
+| Closed-loop convergence | `patch-eval/results-agent.csv`, `saved_by_retry` column |
+| Execution overhead | `model calls` / `model_calls` and `seconds` columns in the agent and patch CSVs |
 
-Patch failure rate is printed at the end. It is the share of the 9 that are not `patched`.
+To compare ask-once with the team fairly, compute both on the same 151 files: leave out the 6 JavaScript files `fewshot.py` uses as examples.
 
-### 5. Three-step fixer (the system in the proposal)
+State these changes from the proposal plainly:
 
-For each `vuln.py`:
-
-1. Auditor: the model writes a short bug note.
-2. Patcher: the model rewrites the file.
-3. Sandbox: the same functional and security tests run.
-
-If the tests fail, the error goes back to the patcher. It may try again up to two more times.
-
-```bash
-python3 agents.py 2>&1 | tee agents-log.txt
-```
-
-Final files: `patch-eval/patches-agent/`. Scores: `results-agents.csv`. The `attempts` column is how many rewrites it took (1 means the first try passed).
-
-## What to put in the report
-
-- Original-snippet quiz: precision and recall from `results.csv` and `results-fewshot.csv`, labeled as a separate table.
-- Nine-program quiz: precision and recall from `results-nine.csv` and `results-nine-fewshot.csv`.
-- One-shot patches: `results-patches.csv`.
-- Three-step fixer: `results-agents.csv`, including how many files passed only after a retry.
-- One paragraph on the table above: three bug types, three variants each.
-- Say plainly that patch scores are on these 9 programs, not on the OWASP or CodeQL files.
+- The detection set is 157 files from OWASP Benchmark Python and CodeQL JavaScript, not 100 files from OWASP and Juliet. Juliet is mostly C, C++ and Java, which don't match the Python and JavaScript web bugs studied here.
+- Fixes are scored on 9 runnable Python programs, not on the detection files, which can't run on their own.
+- The sandbox is a temporary folder on the same machine, not an isolated container.
+- Every prompt names the bug type to look for, for both ask-once and the team.
 
 ## If it errors
 
-- `ollama: command not found` — install Ollama, open a new terminal.
-- `Connection refused` or port `11434` — open the Ollama app.
-- `FileNotFoundError` for `BenchmarkPython` — clone step above. Only `baseline.py` and `fewshot.py` need that folder.
-- `FileNotFoundError` for `js-examples` — `code_path` in `baseline.py` must be:
-
-```python
-def code_path(language, name, cwe):
-    if language == "python":
-        return f"BenchmarkPython/testcode/{name}.py"
-    return f"js-examples/{name}.js"
-```
-
-- A run looks frozen — the first file loads the model. Wait a few minutes. Stop with Ctrl+C only if nothing prints for about 10 minutes. Rows already written stay in the CSV until you start that script again.
+- `ollama: command not found`: install Ollama and open a new terminal.
+- `Connection refused` or port `11434`: open the Ollama app.
+- `FileNotFoundError` for `BenchmarkPython`: run the submodule step in Setup.
+- A run looks frozen: the first file loads the model, which can take a few minutes. Stop with Ctrl+C only if nothing prints for about 10 minutes.

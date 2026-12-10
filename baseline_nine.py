@@ -49,4 +49,4 @@ print("caught:", caught, "| false alarms:", false_alarms, "| missed:", missed, "
 print("precision:", precision)
 print("recall:", recall)
 print("results saved to", RESULTS_FILE)
-out.close():
+out.close()

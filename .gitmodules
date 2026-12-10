@@ -1,0 +1,3 @@
+[submodule "BenchmarkPython"]
+	path = BenchmarkPython
+	url = https://github.com/OWASP-Benchmark/BenchmarkPython.git
