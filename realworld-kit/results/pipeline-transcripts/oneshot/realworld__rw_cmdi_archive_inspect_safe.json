@@ -1,0 +1,30 @@
+{
+ "dataset": "realworld",
+ "language": "python",
+ "name": "rw_cmdi_archive_inspect_safe",
+ "category": "cmdi",
+ "cwe": "78",
+ "source": "realworld",
+ "real vulnerability": false,
+ "has tests": true,
+ "ai said vulnerable": false,
+ "first verdict": "",
+ "final verdict": "",
+ "attempts": 0,
+ "model calls": 1,
+ "answer": "VULNERABLE: NO",
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "Does this python code contain OS command injection?\nThe first line of your answer must be exactly \"VULNERABLE: YES\" or \"VULNERABLE: NO\".\nIf YES, then give the complete fixed file (same function names, arguments and normal behavior)\nin one ```python code block.\n\n```python\nimport logging\nimport os\nimport shlex\nimport subprocess\n\nlog = logging.getLogger(\"upload-scan\")\nTAR = os.environ.get(\"TAR_BIN\", \"tar\")\nMAX_MEMBERS = 1000\nSUSPICIOUS = (\".exe\", \".dll\", \".bat\", \".ps1\", \".sh\")\n\n\ndef build_command(archive_path):\n    return [TAR, \"-tzf\", archive_path]\n\n\ndef list_members(upload_dir, filename):\n    \"\"\"List the files inside an uploaded .tar.gz without extracting it.\"\"\"\n    path = os.path.join(upload_dir, os.path.basename(filename))\n    if not os.path.isfile(path):\n        raise FileNotFoundError(filename)\n    cmd = build_command(path)\n    log.info(\"running: %s\", shlex.join(cmd))\n    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=30, shell=False)\n    if proc.returncode != 0:\n        raise ValueError(f\"not a valid archive: {filename}\")\n    members = [line.strip() for line in proc.stdout.splitlines() if line.strip()]\n    return members[:MAX_MEMBERS]\n\n\ndef scan_upload(upload_dir, filename):\n    members = list_members(upload_dir, filename)\n    flagged = [m for m in members if m.lower().endswith(SUSPICIOUS) or m.startswith((\"/\", \"..\")) or \"/../\" in m]\n    return {\"file\": os.path.basename(filename), \"members\": len(members), \"flagged\": flagged}\n\n```"
+    }
+   ],
+   "reply": "VULNERABLE: NO",
+   "note": "",
+   "seconds": 13.2
+  }
+ ],
+ "seconds": 13.2
+}

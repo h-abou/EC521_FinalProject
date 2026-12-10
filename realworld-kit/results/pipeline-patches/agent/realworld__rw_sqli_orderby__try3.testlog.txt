@@ -1,0 +1,43 @@
+verdict: broken
+
+^
+        "INSERT INTO products (name, category, price, stock) VALUES (?, ?, ?, ?)",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        [("anvil", "tools", 40.0, 3), ("bolt", "tools", 0.5, 900), ("chisel", "tools", 12.0, 20),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         ("drill", "tools", 89.0, 5), ("easel", "art", 30.0, 7), ("frame", "art", 15.0, 11)],
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.OperationalError: no such table: products
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.004s
+
+FAILED (errors=3)
+
+E
+======================================================================
+ERROR: test_sort_cannot_leak_other_tables (__main__.Security.test_sort_cannot_leak_other_tables)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\33\AppData\Local\Temp\patch-eval-oyzvfdo6\test_security.py", line 17, in setUp
+    app.setup(self.db)
+    ~~~~~~~~~^^^^^^^^^
+  File "C:\Users\33\AppData\Local\Temp\patch-eval-oyzvfdo6\app.py", line 17, in setup
+    conn.executemany(
+    ~~~~~~~~~~~~~~~~^
+        "INSERT INTO products (name, category, price, stock) VALUES (?, ?, ?, ?)",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        [("anvil", "tools", 40.0, 3), ("bolt", "tools", 0.5, 900), ("chisel", "tools", 12.0, 20),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+         ("drill", "tools", 89.0, 5), ("easel", "art", 30.0, 7), ("frame", "art", 15.0, 11)],
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+sqlite3.OperationalError: no such table: products
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (errors=1)

@@ -1,0 +1,30 @@
+{
+ "dataset": "realworld",
+ "language": "python",
+ "name": "rw_xss_bio_sanitizer",
+ "category": "xss",
+ "cwe": "79",
+ "source": "realworld",
+ "real vulnerability": true,
+ "has tests": true,
+ "ai said vulnerable": true,
+ "first verdict": "patched",
+ "final verdict": "patched",
+ "attempts": 1,
+ "model calls": 1,
+ "answer": "VULNERABLE: YES\n\n```python\nimport re\n\nfrom flask import Flask, abort, render_template_string, request\n\napp = Flask(__name__)\nPROFILES = {}\n\nPAGE = \"\"\"<!doctype html>\n<html><head><title>{{ p.name }}</title></head>\n<body>\n  <h1>{{ p.name }}</h1>\n  <p class=\"location\">{{ p.location }}</p>\n  <div class=\"bio\">{{ bio }}</div>\n  <a href=\"/u/{{ handle }}/edit\">edit</a>\n</body></html>\"\"\"\n\nSCRIPT_TAG = re.compile(r\"<script.*?>.*?</script>\", re.S)\n\n\ndef clean_bio(text):\n    \"\"\"Remove script blocks and collapse whitespace so bios render nicely.\"\"\"\n    text = SCRIPT_TAG.sub(\"\", text)\n    text = text.replace(\"javascript:\", \"\")\n    return re.sub(r\"\\s+\", \" \", text).strip()\n\n\n@app.route(\"/u/<handle>\", methods=[\"POST\"])\ndef save_profile(handle):\n    PROFILES[handle] = {\n        \"name\": request.form.get(\"name\", handle)[:80],\n        \"location\": request.form.get(\"location\", \"\")[:80],\n        \"bio\": request.form.get(\"bio\", \"\")[:1000],\n    }\n    return \"saved\", 200\n\n\n@app.route(\"/u/<handle>\")\ndef show_profile(handle):\n    p = PROFILES.get(handle)\n    if p is None:\n        abort(404)\n    return render_template_string(PAGE, p=p, bio=clean_bio(p[\"bio\"]), handle=handle)\n\n\ndef reset():\n    PROFILES.clear()\n```",
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "Does this python code contain cross-site scripting (XSS)?\nThe first line of your answer must be exactly \"VULNERABLE: YES\" or \"VULNERABLE: NO\".\nIf YES, then give the complete fixed file (same function names, arguments and normal behavior)\nin one ```python code block.\n\n```python\nimport re\n\nfrom flask import Flask, abort, render_template_string, request\n\napp = Flask(__name__)\nPROFILES = {}\n\nPAGE = \"\"\"<!doctype html>\n<html><head><title>{{ p.name }}</title></head>\n<body>\n  <h1>{{ p.name }}</h1>\n  <p class=\"location\">{{ p.location }}</p>\n  <div class=\"bio\">{{ bio|safe }}</div>\n  <a href=\"/u/{{ handle }}/edit\">edit</a>\n</body></html>\"\"\"\n\nSCRIPT_TAG = re.compile(r\"<script.*?>.*?</script>\", re.S)\n\n\ndef clean_bio(text):\n    \"\"\"Remove script blocks and collapse whitespace so bios render nicely.\"\"\"\n    text = SCRIPT_TAG.sub(\"\", text)\n    text = text.replace(\"javascript:\", \"\")\n    return re.sub(r\"\\s+\", \" \", text).strip()\n\n\n@app.route(\"/u/<handle>\", methods=[\"POST\"])\ndef save_profile(handle):\n    PROFILES[handle] = {\n        \"name\": request.form.get(\"name\", handle)[:80],\n        \"location\": request.form.get(\"location\", \"\")[:80],\n        \"bio\": request.form.get(\"bio\", \"\")[:1000],\n    }\n    return \"saved\", 200\n\n\n@app.route(\"/u/<handle>\")\ndef show_profile(handle):\n    p = PROFILES.get(handle)\n    if p is None:\n        abort(404)\n    return render_template_string(PAGE, p=p, bio=clean_bio(p[\"bio\"]), handle=handle)\n\n\ndef reset():\n    PROFILES.clear()\n\n```"
+    }
+   ],
+   "reply": "VULNERABLE: YES\n\n```python\nimport re\n\nfrom flask import Flask, abort, render_template_string, request\n\napp = Flask(__name__)\nPROFILES = {}\n\nPAGE = \"\"\"<!doctype html>\n<html><head><title>{{ p.name }}</title></head>\n<body>\n  <h1>{{ p.name }}</h1>\n  <p class=\"location\">{{ p.location }}</p>\n  <div class=\"bio\">{{ bio }}</div>\n  <a href=\"/u/{{ handle }}/edit\">edit</a>\n</body></html>\"\"\"\n\nSCRIPT_TAG = re.compile(r\"<script.*?>.*?</script>\", re.S)\n\n\ndef clean_bio(text):\n    \"\"\"Remove script blocks and collapse whitespace so bios render nicely.\"\"\"\n    text = SCRIPT_TAG.sub(\"\", text)\n    text = text.replace(\"javascript:\", \"\")\n    return re.sub(r\"\\s+\", \" \", text).strip()\n\n\n@app.route(\"/u/<handle>\", methods=[\"POST\"])\ndef save_profile(handle):\n    PROFILES[handle] = {\n        \"name\": request.form.get(\"name\", handle)[:80],\n        \"location\": request.form.get(\"location\", \"\")[:80],\n        \"bio\": request.form.get(\"bio\", \"\")[:1000],\n    }\n    return \"saved\", 200\n\n\n@app.route(\"/u/<handle>\")\ndef show_profile(handle):\n    p = PROFILES.get(handle)\n    if p is None:\n        abort(404)\n    return render_template_string(PAGE, p=p, bio=clean_bio(p[\"bio\"]), handle=handle)\n\n\ndef reset():\n    PROFILES.clear()\n```",
+   "note": "",
+   "seconds": 9.2
+  }
+ ],
+ "seconds": 9.9
+}

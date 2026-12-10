@@ -1,0 +1,35 @@
+verdict: broken
+
+E.
+======================================================================
+ERROR: test_domain_search (__main__.Functional.test_domain_search)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\33\AppData\Local\Temp\patch-eval-qp2rw4as\test_functional.py", line 19, in test_domain_search
+    self.assertEqual([u["name"] for u in app.users_in_domain(self.db, "example.com")], ["Ana", "Bo"])
+                                         ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\33\AppData\Local\Temp\patch-eval-qp2rw4as\app.py", line 49, in users_in_domain
+    ).bindparams({
+      ~~~~~~~~~~^^
+        'domain_pattern': f"%@{domain}"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    })).fetchall()
+    ^^
+  File "<string>", line 2, in bindparams
+  File "C:\Users\33\EC521-realworld\realworld-kit\.venv\Lib\site-packages\sqlalchemy\sql\base.py", line 110, in _generative
+    x = fn(self, *args, **kw)
+  File "C:\Users\33\EC521-realworld\realworld-kit\.venv\Lib\site-packages\sqlalchemy\sql\elements.py", line 2034, in bindparams
+    existing = new_params[bind._orig_key]
+                          ^^^^^^^^^^^^^^
+AttributeError: 'dict' object has no attribute '_orig_key'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.031s
+
+FAILED (errors=1)
+
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.017s
+
+OK

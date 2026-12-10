@@ -1,0 +1,22 @@
+verdict: broken
+
+F.
+======================================================================
+FAIL: test_dashboard (__main__.Functional.test_dashboard)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\33\AppData\Local\Temp\patch-eval-786b31dt\test_functional.py", line 15, in test_dashboard
+    self.assertIn("Welcome back, <b>Dana</b>! You have 1 new message.", page)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Welcome back, <b>Dana</b>! You have 1 new message.' not found in '<!doctype html>\n<html><body>\n<h1>Dashboard for Dana</h1>\n<div id="greeting">Welcome back, &lt;b&gt;Dana&lt;/b&gt;! You have 1 new message.</div>\n<script>\n  window.APP_STATE = {"theme": "light", "unread": 1, "user": "Dana"};\n  document.title = "Hi " + window.APP_STATE.user;\n</script>\n</body></html>'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.030s
+
+FAILED (failures=1)
+
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.033s
+
+OK
