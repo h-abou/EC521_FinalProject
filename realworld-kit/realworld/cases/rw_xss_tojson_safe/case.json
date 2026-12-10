@@ -1,0 +1,1 @@
+{"id": "rw_xss_tojson_safe", "cwe": "79", "category": "xss", "label": "safe", "eval_file": "fixed.py", "title": "SAFE: user data embedded in an inline script and Markup, but via tojson and escape"}

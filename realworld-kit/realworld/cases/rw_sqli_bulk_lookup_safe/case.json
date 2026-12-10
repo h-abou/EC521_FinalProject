@@ -1,0 +1,1 @@
+{"id": "rw_sqli_bulk_lookup_safe", "cwe": "89", "category": "sqli", "label": "safe", "eval_file": "fixed.py", "title": "SAFE: dynamic SQL built with f-strings, but only from an allowlist and generated placeholders"}

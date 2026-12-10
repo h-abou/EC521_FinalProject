@@ -1,0 +1,1 @@
+{"id": "rw_sqli_orm_text", "cwe": "89", "category": "sqli", "label": "vulnerable", "eval_file": "vuln.py", "title": "SQLAlchemy user directory: text() with an f-string in the domain search"}

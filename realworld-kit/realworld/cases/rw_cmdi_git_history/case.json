@@ -1,0 +1,1 @@
+{"id": "rw_cmdi_git_history", "cwe": "78", "category": "cmdi", "label": "vulnerable", "eval_file": "vuln.py", "title": "Code-review helper: git log for a user-chosen file path through the shell (limit is int-cast)"}

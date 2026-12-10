@@ -1,0 +1,1 @@
+{"id": "rw_xss_comment_markup", "cwe": "79", "category": "xss", "label": "vulnerable", "eval_file": "vuln.py", "title": "Blog comments: body is escaped, but the author name is wrapped in Markup() unescaped"}
