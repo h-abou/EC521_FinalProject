@@ -2,6 +2,8 @@
 
 Team: Sreeram Maguluri, Fanyou Wu, Hala Aboushhiwa.
 
+**How to review:** open the slides Sreeram shared (EC521_LLM_Vuln_Agent.pptx) next to this README. Every number on the slides comes from the CSVs here, and `code/build_deck.py` is the script that computes them.
+
 This folder holds everything behind the final presentation: the code that was actually run, the data exactly as the model saw it, every result file, every prompt and answer, the run logs and the trials we did not use. The numbers in the results section below are computed from the CSVs in `results/`. They were not typed by hand.
 
 ## 1. What the project is
