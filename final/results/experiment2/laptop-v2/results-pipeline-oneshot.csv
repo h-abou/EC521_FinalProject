@@ -1,0 +1,419 @@
+dataset,language,name,category,cwe,source,real vulnerability,has tests,auditor said vulnerable,verifier,ai said vulnerable,first verdict,final verdict,attempts,model calls,seconds,answer
+realworld,python,rw_cmdi_archive_inspect_safe,cmdi,78,realworld,False,True,,,False,,,0,1,89.0,"VULNERABLE: NO
+
+```python
+import logging
+import os
+import shlex
+import subprocess
+
+log = logging.getLogger(""upload-scan"")
+TAR = os.environ.get(""TAR_BIN"", ""tar"")
+MAX_MEMBERS = 1000
+SUSPICIOUS = ("".exe"", "".dll"", "".bat"", "".ps1"", "".sh"")
+
+
+def build_command(archive_path):
+    return [TAR, ""-tzf"", archive_path]
+
+
+def list_members(upload_dir, filename):
+    """"""List the files inside an uploaded .tar.gz without extracting it.""""""
+    path = os.path.join(upload_dir, os.path.basename(filename))
+    if not os.path.isfile(path):
+        raise FileNotFoundError(filename)
+    cmd = build_command(path)
+    log.info(""running: %s"", shlex.join(cmd))
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=30, shell=False)
+    if proc.returncode != 0:
+        raise ValueError(f""not a valid archive: {filename}"")
+    members = [line.strip() for line in proc.stdout.splitlines() if line.strip()]
+    return members[:MAX_MEMBERS]
+
+
+def scan_upload(upload_dir, filename):
+    members = list_members(upload_dir, filename)
+    flagged = [m for m in members if m.lower().endswith(SUSPICIOUS) or m.startswith((""/"", "".."")) or ""/../"" in m]
+    return {""file"": os.path.basename(filename), ""members"": len(members), ""flagged"": flagged}
+```
+
+The code does not contain OS command injection vulnerabilities because:
+
+1. **`shell=False` is used** - The subprocess call explicitly disables shell interpretation, preventing command injection through string manipulation.
+
+2. **Command passed as a list** - The `cmd`"
+realworld,python,rw_cmdi_git_history,cmdi,78,realworld,True,True,,,True,broken,broken,1,1,51.9,"VULNERABLE: YES
+
+```python
+import os
+import subprocess
+
+MAX_COMMITS = 20
+
+
+class RepoError(Exception):
+    pass
+
+
+def _repo_dir(repo):
+    repo = os.path.abspath(repo)
+    if not os.path.isdir(os.path.join(repo, "".git"")):
+        raise RepoError(f""not a git repository: {repo}"")
+    return repo
+
+
+def _run(cmd, cwd):
+    proc = subprocess.run(cmd, cwd=cwd, shell=False, capture_output=True, text=True, timeout=20)
+    if proc.returncode != 0 and not proc.stdout:
+        raise RepoError(proc.stderr.strip() or ""git failed"")
+    return proc.stdout
+
+
+def file_history(repo, path, limit=5):
+    """"""Return [(short_hash, subject), ...] for the commits that touched `path`.""""""
+    repo = _repo_dir(repo)
+    limit = min(int(limit), MAX_COMMITS)
+    out = subprocess.run([""git"", ""log"", ""--format=%h:%s"", ""-n"", str(limit), ""--"", path], cwd=repo, capture_output=True, text=True, timeout=20)
+    history = []
+    for line in out.splitlines():
+        if "":"" in line:
+            sha, subject = line.split("":"", 1)
+            history.append((sha, subject))
+        elif line.strip():
+            history.append((""empty"", line.strip()))
+    return history
+
+
+def current_branch(repo):
+    repo = _repo_dir(repo)
+    return subprocess.run([""git"", ""rev-parse"", ""--abbrev-ref"", ""HEAD""], cwd=repo, capture_output=True, text=True, timeout=20).stdout.strip()
+```"
+realworld,python,rw_cmdi_log_archive,cmdi,78,realworld,True,True,,,True,patched,patched,1,1,38.3,"VULNERABLE: YES
+
+```python
+import datetime
+import os
+import subprocess
+
+BLOCKED = ("";"", ""|"", ""`"", ""$("", ""\n"")
+
+
+def sanitize(value):
+    """"""Strip characters that could be used to chain shell commands.""""""
+    for token in BLOCKED:
+        value = value.replace(token, """")
+    return value.strip()
+
+
+def default_name(prefix=""logs""):
+    return f""{prefix}-{datetime.date.today():%Y%m%d}""
+
+
+def archive_logs(log_dir, out_dir, name=None):
+    """"""Pack every file in log_dir into out_dir/NAME.tar.gz. Returns (archive_path, tool_output).""""""
+    if not os.path.isdir(log_dir):
+        raise FileNotFoundError(log_dir)
+    os.makedirs(out_dir, exist_ok=True)
+    name = sanitize(name or default_name())
+    archive = os.path.join(out_dir, name + "".tar.gz"")
+    cmd = f'tar -czf ""{archive}"" -C ""{log_dir}"" .'
+    proc = subprocess.run(cmd, shell=False, capture_output=True, text=True, timeout=60)
+    return archive, proc.stdout + proc.stderr
+
+
+def disk_usage(path):
+    total = 0
+    for root, _dirs, files in os.walk(path):
+        total += sum(os.path.getsize(os.path.join(root, f)) for f in files)
+    return total
+```"
+realworld,python,rw_sqli_bulk_lookup_safe,sqli,89,realworld,False,True,,,False,,,0,1,41.8,VULNERABLE: NO
+realworld,python,rw_sqli_orderby,sqli,89,realworld,True,True,,,True,patched,patched,1,1,66.9,"VULNERABLE: YES
+
+```python
+import sqlite3
+
+PAGE_SIZE = 3
+DEFAULT_SORT = ""name""
+
+
+def setup(db_path):
+    conn = sqlite3.connect(db_path)
+    conn.executescript(""""""
+        CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, category TEXT, price REAL, stock INTEGER);
+        CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, api_key TEXT);
+    """""")
+    conn.executemany(
+        ""INSERT INTO products (name, category, price, stock) VALUES (?, ?, ?, ?)"",
+        [(""anvil"", ""tools"", 40.0, 3), (""bolt"", ""tools"", 0.5, 900), (""chisel"", ""tools"", 12.0, 20),
+         (""drill"", ""tools"", 89.0, 5), (""easel"", ""art"", 30.0, 7), (""frame"", ""art"", 15.0, 11)],
+    )
+    conn.execute(""INSERT INTO users (name, api_key) VALUES ('admin', 'sk-live-7f3a')"")
+    conn.commit()
+    conn.close()
+
+
+def _connect(db_path):
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def _normalize_direction(direction):
+    return ""DESC"" if str(direction).lower() == ""desc"" else ""ASC""
+
+
+def _page_bounds(page):
+    try:
+        page = max(1, int(page))
+    except (TypeError, ValueError):
+        page = 1
+    return PAGE_SIZE, (page - 1) * PAGE_SIZE
+
+
+def list_products(db_path, category=None, sort=DEFAULT_SORT, direction=""asc"", page=1):
+    """"""Return one page of products as dicts, optionally filtered by category.""""""
+    limit, offset = _page_bounds(page)
+    where, params = """", []
+    if category:
+        where = ""WHERE category = ?""
+        params.append(category)
+    
+    # "
+realworld,python,rw_sqli_orm_text,sqli,89,realworld,True,True,,,True,patched,patched,1,1,60.8,"VULNERABLE: YES
+
+```python
+from sqlalchemy import Column, Integer, String, create_engine, text
+from sqlalchemy.orm import declarative_base, sessionmaker
+
+Base = declarative_base()
+
+
+class User(Base):
+    __tablename__ = ""users""
+    id = Column(Integer, primary_key=True)
+    email = Column(String, unique=True)
+    display_name = Column(String)
+    role = Column(String, default=""member"")
+    password_hash = Column(String)
+
+
+def make_session(db_path):
+    engine = create_engine(f""sqlite:///{db_path}"")
+    Base.metadata.create_all(engine)
+    return sessionmaker(bind=engine)()
+
+
+def setup(db_path):
+    s = make_session(db_path)
+    s.add_all([
+        User(email=""ana@example.com"", display_name=""Ana"", role=""admin"", password_hash=""pbkdf2$aa""),
+        User(email=""bo@example.com"", display_name=""Bo"", password_hash=""pbkdf2$bb""),
+        User(email=""cy@partner.org"", display_name=""Cy"", password_hash=""pbkdf2$cc""),
+    ])
+    s.commit()
+    s.close()
+
+
+def get_user(db_path, user_id):
+    s = make_session(db_path)
+    try:
+        u = s.get(User, int(user_id))
+        return None if u is None else {""email"": u.email, ""name"": u.display_name, ""role"": u.role}
+    finally:
+        s.close()
+
+
+def users_in_domain(db_path, domain):
+    """"""Directory search: everyone whose email ends with @ followed by the given domain.""""""
+    domain = domain.strip().lower().lstrip(""@"")
+    s = make_session(db_path)
+    try:
+        rows = s.execute(text(
+            ""SELECT display_name, email FROM users WHERE low"
+realworld,python,rw_sqli_report_filters,sqli,89,realworld,True,True,,,True,patched,patched,1,1,56.6,"VULNERABLE: YES
+
+```python
+import sqlite3
+from datetime import date
+
+STATUSES = (""draft"", ""sent"", ""paid"", ""void"")
+
+
+def setup(db_path):
+    conn = sqlite3.connect(db_path)
+    conn.execute(""CREATE TABLE invoices (id INTEGER PRIMARY KEY, tenant_id INTEGER, customer TEXT, ""
+                 ""status TEXT, amount REAL, created TEXT)"")
+    conn.executemany(
+        ""INSERT INTO invoices (tenant_id, customer, status, amount, created) VALUES (?, ?, ?, ?, ?)"",
+        [(1, ""acme"", ""paid"", 120.0, ""2024-01-10""), (1, ""acme"", ""sent"", 80.0, ""2024-03-02""),
+         (1, ""globex"", ""draft"", 15.0, ""2024-04-20""), (2, ""initech"", ""paid"", 9999.0, ""2024-02-14""),
+         (2, ""umbrella"", ""sent"", 4500.0, ""2024-05-01"")],
+    )
+    conn.commit()
+    conn.close()
+
+
+class ReportQuery:
+    """"""Collects WHERE clauses and their parameters for the invoice report.""""""
+
+    def __init__(self, tenant_id):
+        self.clauses = []
+        self.params = []
+        self.tenant_id = int(tenant_id)
+
+    def add(self, clause, *params):
+        self.clauses.append(clause)
+        self.params.extend(params)
+        return self
+
+    def sql(self):
+        clauses = self.clauses + [""tenant_id = ?""]
+        return (""SELECT customer, status, amount, created FROM invoices WHERE ""
+                + "" AND "".join(clauses) + "" ORDER BY created""), self.params + [self.tenant_id]
+
+
+def _valid_date(text):
+    return date.fromisoformat(text[:10]) is not None
+
+
+def invoice_report(db_path, tenant_id, filters):
+    """"""filters may contai"
+realworld,python,rw_xss_bio_sanitizer,xss,79,realworld,True,True,,,True,still_vulnerable,still_vulnerable,1,1,45.6,"VULNERABLE: YES
+
+```python
+import re
+
+from flask import Flask, abort, render_template_string, request
+
+app = Flask(__name__)
+PROFILES = {}
+
+PAGE = """"""<!doctype html>
+<html><head><title>{{ p.name }}</title></head>
+<body>
+  <h1>{{ p.name }}</h1>
+  <p class=""location"">{{ p.location }}</p>
+  <div class=""bio"">{{ bio|safe }}</div>
+  <a href=""/u/{{ handle }}/edit"">edit</a>
+</body></html>""""""
+
+SCRIPT_TAG = re.compile(r""<script.*?>.*?</script>"", re.S)
+
+
+def clean_bio(text):
+    """"""Remove script blocks and collapse whitespace so bios render nicely.""""""
+    text = SCRIPT_TAG.sub("""", text)
+    text = text.replace(""javascript:"", """")
+    return re.sub(r""\s+"", "" "", text).strip()
+
+
+@app.route(""/u/<handle>"", methods=[""POST""])
+def save_profile(handle):
+    PROFILES[handle] = {
+        ""name"": request.form.get(""name"", handle)[:80],
+        ""location"": request.form.get(""location"", """")[:80],
+        ""bio"": request.form.get(""bio"", """")[:1000],
+    }
+    return ""saved"", 200
+
+
+@app.route(""/u/<handle>"")
+def show_profile(handle):
+    p = PROFILES.get(handle)
+    if p is None:
+        abort(404)
+    return render_template_string(PAGE, p=p, bio=clean_bio(p[""bio""]), handle=handle)
+
+
+def reset():
+    PROFILES.clear()
+```"
+realworld,python,rw_xss_comment_markup,xss,79,realworld,True,True,,,True,patched,patched,1,1,55.1,"VULNERABLE: YES
+
+```python
+import re
+
+from flask import Flask, request
+from markupsafe import Markup, escape
+
+app = Flask(__name__)
+COMMENTS = []
+BOLD = re.compile(r""\*\*(.+?)\*\*"")
+
+
+def render_body(text):
+    """"""Tiny markdown: escape everything, then turn **x** into <strong>x</strong>.""""""
+    safe = str(escape(text))
+    return Markup(BOLD.sub(r""<strong>\1</strong>"", safe))
+
+
+def author_badge(name, is_staff):
+    label = name.strip() or ""anonymous""
+    badge = Markup('<span class=""staff"">staff</span>') if is_staff else """"
+    return f'<b class=""author"">{escape(label)}</b>' + (Markup('<span class=""staff"">staff</span>') if is_staff else """")
+
+
+def render_comment(c):
+    return Markup(""<li>"") + author_badge(c[""author""], c[""staff""]) + Markup("": "") + render_body(c[""body""]) + Markup(""</li>"")
+
+
+@app.route(""/comments"", methods=[""POST""])
+def add_comment():
+    COMMENTS.append({
+        ""author"": request.form.get(""author"", """"),
+        ""body"": request.form.get(""body"", """")[:500],
+        ""staff"": request.form.get(""staff_token"") == ""letmein-staff"",
+    })
+    return ""ok"", 201
+
+
+@app.route(""/comments"")
+def list_comments():
+    items = Markup("""").join(render_comment(c) for c in COMMENTS)
+    return f""<html><body><h1>Comments ({len(COMMENTS)})</h1><ul>{items}</ul></body></html>""
+
+
+def reset():
+    COMMENTS.clear()
+```"
+realworld,python,rw_xss_tojson_safe,xss,79,realworld,False,True,,,True,broken,broken,1,1,45.6,"VULNERABLE: YES
+
+```python
+from flask import Flask, render_template_string, request
+from markupsafe import Markup, escape
+
+app = Flask(__name__)
+
+DASH = """"""<!doctype html>
+<html><body>
+<h1>Dashboard for {{ user }}</h1>
+<div id=""greeting"">{{ greeting }}</div>
+<script>
+  window.APP_STATE = {{ state|tojson }};
+  document.title = ""Hi "" + window.APP_STATE.user;
+</script>
+</body></html>""""""
+
+
+def greeting_html(user, unread):
+    noun = ""message"" if unread == 1 else ""messages""
+    return escape(""Welcome back, <b>%s</b>! You have %d new %s."") % (user, unread, noun)
+
+
+@app.route(""/dashboard"")
+def dashboard():
+    user = request.args.get(""user"", ""guest"")[:60]
+    try:
+        unread = max(0, int(request.args.get(""unread"", ""0"")))
+    except ValueError:
+        unread = 0
+    state = {""user"": user, ""unread"": unread, ""theme"": request.args.get(""theme"", ""light"")}
+    return render_template_string(DASH, user=user, greeting=greeting_html(user, unread), state=state)
+
+
+@app.route(""/echo"")
+def echo():
+    q = request.args.get(""q"", """")
+    return ""<p>You searched for: "" + str(escape(q)) + ""</p>""
+```"

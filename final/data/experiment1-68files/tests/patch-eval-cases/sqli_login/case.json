@@ -1,0 +1,1 @@
+{"id": "sqli_login", "cwe": "89", "category": "sqli", "title": "Login query built with string concatenation"}

@@ -1,0 +1,1 @@
+{"id": "sqli_books", "cwe": "89", "category": "sqli", "title": "Delete a book by title using string-formatted SQL"}

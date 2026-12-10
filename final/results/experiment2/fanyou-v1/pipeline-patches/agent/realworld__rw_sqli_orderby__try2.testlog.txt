@@ -1,0 +1,48 @@
+verdict: broken
+
+==============================
+ERROR: test_default_sort_and_paging (__main__.Functional.test_default_sort_and_paging)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\33\AppData\Local\Temp\patch-eval-hzra4uku\test_functional.py", line 12, in setUp
+    app.setup(self.db)
+    ^^^^^^^^^
+AttributeError: module 'app' has no attribute 'setup'
+
+======================================================================
+ERROR: test_low_stock (__main__.Functional.test_low_stock)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\33\AppData\Local\Temp\patch-eval-hzra4uku\test_functional.py", line 12, in setUp
+    app.setup(self.db)
+    ^^^^^^^^^
+AttributeError: module 'app' has no attribute 'setup'
+
+======================================================================
+ERROR: test_sort_by_price_desc_with_category (__main__.Functional.test_sort_by_price_desc_with_category)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\33\AppData\Local\Temp\patch-eval-hzra4uku\test_functional.py", line 12, in setUp
+    app.setup(self.db)
+    ^^^^^^^^^
+AttributeError: module 'app' has no attribute 'setup'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+FAILED (errors=3)
+
+E
+======================================================================
+ERROR: test_sort_cannot_leak_other_tables (__main__.Security.test_sort_cannot_leak_other_tables)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\33\AppData\Local\Temp\patch-eval-hzra4uku\test_security.py", line 17, in setUp
+    app.setup(self.db)
+    ^^^^^^^^^
+AttributeError: module 'app' has no attribute 'setup'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (errors=1)

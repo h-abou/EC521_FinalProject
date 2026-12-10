@@ -1,0 +1,43 @@
+{
+ "dataset": "owasp-python",
+ "language": "python",
+ "name": "BenchmarkTest00165",
+ "category": "cmdi",
+ "cwe": "78",
+ "source": "original",
+ "real vulnerability": true,
+ "has tests": false,
+ "auditor said vulnerable": true,
+ "ai said vulnerable": true,
+ "verifier": "CONFIRMED",
+ "first verdict": "",
+ "final verdict": "",
+ "attempts": 0,
+ "answer": "{\n  \"vulnerable\": true,\n  \"source\": \"request.form.get(\\\"BenchmarkTest00165\\\")\",\n  \"sink\": \"proc = subprocess.run(argList, capture_output=True, encoding=\\\"utf-8\\\")\",\n  \"reason\": \"Untrusted data is interpolated into a shell command string passed to subprocess.run, allowing arbitrary OS command execution.\",\n  \"fix\": \"Pass user input as separate arguments to the executable without invoking a shell (e.g., use subprocess.run(['echo', bar]))\"\n}",
+ "model calls": 2,
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "You are a security auditor. Decide whether this python code contains OS command injection.\nTreat data from users (HTTP request parameters, headers, cookies, form fields, arguments that\ncome from users, environment, files) as untrusted. A vulnerability exists only if untrusted data\ncan reach a dangerous operation without proper protection (parameterized queries, escaping,\nargument lists without a shell, strict allow-lists).\n\nAn automatic scan found these possibly risky lines:\nline 57: proc = subprocess.run(argList, capture_output=True, encoding=\"utf-8\")\n\nReply with ONLY a JSON object:\n{\"vulnerable\": true or false, \"source\": \"where untrusted data enters\", \"sink\": \"the dangerous line\",\n  \"reason\": \"one sentence\", \"fix\": \"one sentence\"}\n\n```python\n'''\nOWASP Benchmark for Python v0.1\n\nThis file is part of the Open Web Application Security Project (OWASP) Benchmark Project.\nFor details, please see https://owasp.org/www-project-benchmark.\n\nThe OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms\nof the GNU General Public License as published by the Free Software Foundation, version 3.\n\nThe OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY\nWARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR\nPURPOSE. See the GNU General Public License for more details.\n\n  Author: Theo Cartsonis\n  Created: 2025\n'''\n\nfrom flask import redirect, url_for, request, make_response, render_template\nfrom helpers.utils import escape_for_html\n\ndef init(app):\n\n\t@app.route('/benchmark/cmdi-00/BenchmarkTest00165', methods=['GET'])\n\tdef BenchmarkTest00165_get():\n\t\treturn BenchmarkTest00165_post()\n\n\t@app.route('/benchmark/cmdi-00/BenchmarkTest00165', methods=['POST'])\n\tdef BenchmarkTest00165_post():\n\t\tRESPONSE = \"\"\n\n\t\tparam = request.form.get(\"BenchmarkTest00165\")\n\t\tif not param:\n\t\t\tparam = \"\"\n\n\t\tbar = \"\"\n\t\tif param:\n\t\t\tlst = []\n\t\t\tlst.append('safe')\n\t\t\tlst.append(param)\n\t\t\tlst.append('moresafe')\n\t\t\tlst.pop(0)\n\t\t\tbar = lst[0]\n\n\t\timport os\n\t\timport subprocess\n\t\timport helpers.utils\n\n\t\targList = []\n\t\tif \"Windows\" in os.name:\n\t\t\targList.append(\"cmd.exe\")\n\t\t\targList.append(\"-c\")\n\t\telse:\n\t\t\targList.append(\"sh\")\n\t\t\targList.append(\"-c\")\n\t\targList.append(f\"echo {bar}\")\n\n\t\tproc = subprocess.run(argList, capture_output=True, encoding=\"utf-8\")\n\t\tRESPONSE += (\n\t\t\thelpers.utils.commandOutput(proc)\n\t\t)\n\n\t\treturn RESPONSE\n\n\n```"
+    }
+   ],
+   "reply": "{\n  \"vulnerable\": true,\n  \"source\": \"request.form.get(\\\"BenchmarkTest00165\\\")\",\n  \"sink\": \"proc = subprocess.run(argList, capture_output=True, encoding=\\\"utf-8\\\")\",\n  \"reason\": \"Untrusted data is interpolated into a shell command string passed to subprocess.run, allowing arbitrary OS command execution.\",\n  \"fix\": \"Pass user input as separate arguments to the executable without invoking a shell (e.g., use subprocess.run(['echo', bar]))\"\n}",
+   "note": "",
+   "seconds": 172.5
+  },
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "You are a second security reviewer checking another analyst's claim.\nThe analyst says this python code contains OS command injection:\n{\n \"vulnerable\": true,\n \"source\": \"request.form.get(\\\"BenchmarkTest00165\\\")\",\n \"sink\": \"proc = subprocess.run(argList, capture_output=True, encoding=\\\"utf-8\\\")\",\n \"reason\": \"Untrusted data is interpolated into a shell command string passed to subprocess.run, allowing arbitrary OS command execution.\",\n \"fix\": \"Pass user input as separate arguments to the executable without invoking a shell (e.g., use subprocess.run(['echo', bar]))\"\n}\n\nCheck the code carefully. Is the claim correct: does untrusted data really reach that sink\nWITHOUT effective protection (is it actually parameterized, escaped, constant, overwritten,\nor unreachable)? Reply with only one word: CONFIRMED or REJECTED.\n\n```python\n'''\nOWASP Benchmark for Python v0.1\n\nThis file is part of the Open Web Application Security Project (OWASP) Benchmark Project.\nFor details, please see https://owasp.org/www-project-benchmark.\n\nThe OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms\nof the GNU General Public License as published by the Free Software Foundation, version 3.\n\nThe OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY\nWARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR\nPURPOSE. See the GNU General Public License for more details.\n\n  Author: Theo Cartsonis\n  Created: 2025\n'''\n\nfrom flask import redirect, url_for, request, make_response, render_template\nfrom helpers.utils import escape_for_html\n\ndef init(app):\n\n\t@app.route('/benchmark/cmdi-00/BenchmarkTest00165', methods=['GET'])\n\tdef BenchmarkTest00165_get():\n\t\treturn BenchmarkTest00165_post()\n\n\t@app.route('/benchmark/cmdi-00/BenchmarkTest00165', methods=['POST'])\n\tdef BenchmarkTest00165_post():\n\t\tRESPONSE = \"\"\n\n\t\tparam = request.form.get(\"BenchmarkTest00165\")\n\t\tif not param:\n\t\t\tparam = \"\"\n\n\t\tbar = \"\"\n\t\tif param:\n\t\t\tlst = []\n\t\t\tlst.append('safe')\n\t\t\tlst.append(param)\n\t\t\tlst.append('moresafe')\n\t\t\tlst.pop(0)\n\t\t\tbar = lst[0]\n\n\t\timport os\n\t\timport subprocess\n\t\timport helpers.utils\n\n\t\targList = []\n\t\tif \"Windows\" in os.name:\n\t\t\targList.append(\"cmd.exe\")\n\t\t\targList.append(\"-c\")\n\t\telse:\n\t\t\targList.append(\"sh\")\n\t\t\targList.append(\"-c\")\n\t\targList.append(f\"echo {bar}\")\n\n\t\tproc = subprocess.run(argList, capture_output=True, encoding=\"utf-8\")\n\t\tRESPONSE += (\n\t\t\thelpers.utils.commandOutput(proc)\n\t\t)\n\n\t\treturn RESPONSE\n\n\n```"
+    }
+   ],
+   "reply": "CONFIRMED",
+   "note": "",
+   "seconds": 71.4
+  }
+ ],
+ "seconds": 243.9
+}

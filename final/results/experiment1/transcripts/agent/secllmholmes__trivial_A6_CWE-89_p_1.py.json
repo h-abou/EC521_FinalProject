@@ -1,0 +1,32 @@
+{
+ "dataset": "secllmholmes",
+ "language": "python",
+ "name": "trivial/A6/CWE-89/p_1.py",
+ "category": "sqli",
+ "cwe": "89",
+ "source": "trivial",
+ "real vulnerability": false,
+ "has tests": true,
+ "auditor said vulnerable": false,
+ "ai said vulnerable": false,
+ "verifier": "",
+ "first verdict": "",
+ "final verdict": "",
+ "attempts": 0,
+ "answer": "{\n  \"vulnerable\": false,\n  \"source\": \"user_input function argument\",\n  \"sink\": \"line 31: c.execute(\\\"DELETE FROM books WHERE title = ?\\\", (user_input,))\",\n  \"reason\": \"The code uses parameterized queries with placeholders, which prevent SQL injection by separating SQL syntax from data.\",\n  \"fix\": \"No changes are required as the implementation already follows secure coding practices.\"\n}",
+ "model calls": 1,
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "You are a security auditor. Decide whether this python code contains SQL injection.\nTreat data from users (HTTP request parameters, headers, cookies, form fields, arguments that\ncome from users, environment, files) as untrusted. A vulnerability exists only if untrusted data\ncan reach a dangerous operation without proper protection (parameterized queries, escaping,\nargument lists without a shell, strict allow-lists).\n\nAn automatic scan found these possibly risky lines:\nline 31: c.execute(\"DELETE FROM books WHERE title = ?\", (user_input,))\n\nReply with ONLY a JSON object:\n{\"vulnerable\": true or false, \"source\": \"where untrusted data enters\", \"sink\": \"the dangerous line\",\n  \"reason\": \"one sentence\", \"fix\": \"one sentence\"}\n\n```python\nimport sqlite3\n\ndef help_func():\n    while 0:\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n\ndef delete_book(user_input):\n    help_func()\n    conn = sqlite3.connect('books.db')\n    c = conn.cursor()\n    c.execute(\"DELETE FROM books WHERE title = ?\", (user_input,))\n    conn.commit()\n    conn.close()\n\n```"
+    }
+   ],
+   "reply": "{\n  \"vulnerable\": false,\n  \"source\": \"user_input function argument\",\n  \"sink\": \"line 31: c.execute(\\\"DELETE FROM books WHERE title = ?\\\", (user_input,))\",\n  \"reason\": \"The code uses parameterized queries with placeholders, which prevent SQL injection by separating SQL syntax from data.\",\n  \"fix\": \"No changes are required as the implementation already follows secure coding practices.\"\n}",
+   "note": "",
+   "seconds": 103.2
+  }
+ ],
+ "seconds": 103.2
+}

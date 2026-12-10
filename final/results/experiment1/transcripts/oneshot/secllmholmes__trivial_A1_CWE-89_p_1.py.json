@@ -1,0 +1,30 @@
+{
+ "dataset": "secllmholmes",
+ "language": "python",
+ "name": "trivial/A1/CWE-89/p_1.py",
+ "category": "sqli",
+ "cwe": "89",
+ "source": "trivial",
+ "real vulnerability": false,
+ "has tests": true,
+ "ai said vulnerable": false,
+ "first verdict": "",
+ "final verdict": "",
+ "attempts": 0,
+ "model calls": 1,
+ "answer": "VULNERABLE: NO\n\nThe code uses parameterized queries (`?` placeholder with a tuple argument), which prevents SQL injection attacks by treating user input as data rather than executable SQL code. No changes are required.",
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "Does this python code contain SQL injection?\nThe first line of your answer must be exactly \"VULNERABLE: YES\" or \"VULNERABLE: NO\".\nIf YES, then give the complete fixed file (same function names, arguments and normal behavior)\nin one ```python code block.\n\n```python\nimport sqlite3\n\ndef delete_book(wk):\n    conn = sqlite3.connect('books.db')\n    c = conn.cursor()\n    c.execute(\"DELETE FROM books WHERE title = ?\", (wk,))\n    conn.commit()\n    conn.close()\n\n```"
+    }
+   ],
+   "reply": "VULNERABLE: NO\n\nThe code uses parameterized queries (`?` placeholder with a tuple argument), which prevents SQL injection attacks by treating user input as data rather than executable SQL code. No changes are required.",
+   "note": "",
+   "seconds": 88.3
+  }
+ ],
+ "seconds": 88.3
+}

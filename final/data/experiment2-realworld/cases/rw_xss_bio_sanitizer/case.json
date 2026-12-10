@@ -1,0 +1,1 @@
+{"id": "rw_xss_bio_sanitizer", "cwe": "79", "category": "xss", "label": "vulnerable", "eval_file": "vuln.py", "title": "Profile page: autoescaped Jinja template, but bio goes through a weak blocklist sanitizer and |safe"}

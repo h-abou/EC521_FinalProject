@@ -1,0 +1,285 @@
+dataset,language,name,category,cwe,source,real vulnerability,has tests,auditor said vulnerable,verifier,ai said vulnerable,first verdict,final verdict,attempts,model calls,seconds,answer
+patch-eval,python,cmdi_count/vuln.py,cmdi,78,original,True,True,True,CONFIRMED,True,patched,patched,1,3,169.1,"{
+  ""vulnerable"": true,
+  ""source"": ""path argument"",
+  ""sink"": ""line 5: output = subprocess.check_output(\""wc -l \"" + path, shell=True, text=True)"",
+  ""reason"": ""The code concatenates untrusted user input directly into a command string executed via shell=True, allowing arbitrary OS commands to be injected."",
+  ""fix"": ""Replace the string concatenation with a list of arguments and remove shell=True to prevent injection.""
+}"
+patch-eval,python,cmdi_count/fixed.py,cmdi,78,original,False,True,False,,False,,,0,1,162.9,"{""vulnerable"": false, ""source"": ""path parameter"", ""sink"": ""open()"", ""reason"": ""The code uses Python's built-in file I/O without invoking a shell or subprocess, so untrusted data cannot execute OS commands."", ""fix"": ""No fix required for command injection as the code does not execute system commands.""}"
+patch-eval,python,cmdi_echo/vuln.py,cmdi,78,original,True,True,True,CONFIRMED,True,patched,patched,1,3,203.4,"{
+  ""vulnerable"": true,
+  ""source"": ""HTTP request parameters"",
+  ""sink"": ""line 5: return subprocess.check_output(\""echo pinging \"" + host, shell=True, text=True)"",
+  ""reason"": ""The untrusted host variable is concatenated directly into a command string executed via shell=True, allowing arbitrary OS commands to be injected."",
+  ""fix"": ""Replace the string concatenation with a list of arguments and set shell=False to prevent injection.""
+}"
+patch-eval,python,cmdi_echo/fixed.py,cmdi,78,original,False,True,False,,False,,,0,1,108.6,"{""vulnerable"": false, ""source"": ""HTTP request parameters"", ""sink"": ""string concatenation in return statement"", ""reason"": ""The code performs string manipulation without invoking any shell or system commands."", ""fix"": ""No fix required; the code is safe from OS command injection.""}"
+patch-eval,python,cmdi_ls/vuln.py,cmdi,78,original,True,True,True,CONFIRMED,True,patched,patched,1,3,402.0,"{""vulnerable"": true, ""source"": ""function argument path"", ""sink"": ""line 5: return subprocess.check_output(\""ls -1 \"" + path, shell=True, text=True)"", ""reason"": ""String concatenation of untrusted input into a command executed with shell=True allows arbitrary OS commands."", ""fix"": ""Use subprocess.run with a list of arguments and set shell=False to prevent injection.""}"
+patch-eval,python,cmdi_ls/fixed.py,cmdi,78,original,False,True,False,,False,,,0,1,162.0,"{
+  ""vulnerable"": false,
+  ""source"": ""path parameter"",
+  ""sink"": ""os.listdir(path)"",
+  ""reason"": ""The os.listdir function does not execute shell commands or system processes, so OS command injection is not possible."",
+  ""fix"": ""No fix is required for OS command injection as the function does not invoke a shell interpreter.""
+}"
+patch-eval,python,sqli_books/vuln.py,sqli,89,original,True,True,True,CONFIRMED,True,patched,patched,1,3,274.3,"{
+  ""vulnerable"": true,
+  ""source"": ""user_input passed as a function argument"",
+  ""sink"": ""line 19"",
+  ""reason"": ""The code uses string formatting to insert untrusted user input directly into the SQL query string, bypassing parameterized query protection."",
+  ""fix"": ""Replace string formatting with a parameterized query using placeholders (e.g., ?) and pass arguments separately.""
+}"
+patch-eval,python,sqli_books/fixed.py,sqli,89,original,False,True,False,,False,,,0,1,170.0,"{
+  ""vulnerable"": false,
+  ""source"": ""function argument user_input"",
+  ""sink"": ""line 19 - parameterized query execution"",
+  ""reason"": ""The code uses parameterized queries with placeholders (?), which properly escape untrusted data."",
+  ""fix"": ""No fix required as the implementation is secure.""
+}"
+patch-eval,python,sqli_login/vuln.py,sqli,89,original,True,True,False,,False,,,0,1,242.1,
+patch-eval,python,sqli_login/fixed.py,sqli,89,original,False,True,False,,False,,,0,1,117.7,"{
+  ""vulnerable"": false,
+  ""source"": ""function arguments (username, password)"",
+  ""sink"": ""line 14-15: conn.execute"",
+  ""reason"": ""The code uses parameterized queries with placeholders (?), ensuring user input is treated as data rather than SQL code."",
+  ""fix"": ""No changes required as the implementation already protects against SQL injection.""
+}"
+patch-eval,python,sqli_search/vuln.py,sqli,89,original,True,True,True,CONFIRMED,True,broken,patched,2,4,313.1,"{""vulnerable"": true, ""source"": ""user input variable 'term'"", ""sink"": ""line 17"", ""reason"": ""Untrusted data is concatenated directly into the SQL query string, bypassing any sanitization or parameterized protection."", ""fix"": ""Replace string concatenation with parameterized queries using placeholders (e.g., conn.execute('SELECT name FROM products WHERE name LIKE ?', [term + '%']))""}"
+patch-eval,python,sqli_search/fixed.py,sqli,89,original,False,True,False,,False,,,0,1,174.0,"{""vulnerable"": false, ""source"": ""user input passed as 'term' argument"", ""sink"": ""line 17"", ""reason"": ""The code uses parameterized queries with placeholders ('?') and tuple arguments, which prevents SQL injection."", ""fix"": ""No fix required as the implementation correctly utilizes parameterized queries.""}"
+patch-eval,python,xss_comment/vuln.py,xss,79,original,True,True,True,CONFIRMED,True,patched,patched,1,3,242.4,"{
+  ""vulnerable"": true,
+  ""source"": ""user input passed via the 'comments' argument"",
+  ""sink"": ""line 5"",
+  ""reason"": ""Untrusted data is concatenated directly into an HTML response without escaping."",
+  ""fix"": ""Use html.escape() on user input or employ a secure templating engine with auto-escaping enabled.""
+}"
+patch-eval,python,xss_comment/fixed.py,xss,79,original,False,True,False,,False,,,0,1,118.2,"{
+  ""vulnerable"": false,
+  ""source"": ""user input in comments list"",
+  ""sink"": ""line 8 (return statement)"",
+  ""reason"": ""User data is properly sanitized using html.escape() before being concatenated into the HTML string."",
+  ""fix"": ""No changes are needed as the code already implements secure output encoding.""
+}"
+patch-eval,python,xss_hello/vuln.py,xss,79,original,True,True,True,CONFIRMED,True,patched,patched,1,3,150.6,"{
+  ""vulnerable"": true,
+  ""source"": ""username parameter"",
+  ""sink"": ""line 2: return \""<p>Hello \"" + username + \""</p>\"""",
+  ""reason"": ""Untrusted user input is concatenated directly into an HTML string without escaping, allowing potential script injection if rendered in a browser."",
+  ""fix"": ""Escape the username variable using html.escape() before concatenating it into the HTML string.""
+}"
+patch-eval,python,xss_hello/fixed.py,xss,79,original,False,True,False,,False,,,0,1,95.0,"{
+  ""vulnerable"": false,
+  ""source"": ""user input (e.g., HTTP request parameters)"",
+  ""sink"": ""line 5"",
+  ""reason"": ""The code uses html.escape() to sanitize user input before rendering it in HTML, preventing script injection."",
+  ""fix"": ""No changes required as the vulnerability is mitigated by existing escaping.""
+}"
+patch-eval,python,xss_profile/vuln.py,xss,79,original,True,True,True,CONFIRMED,True,patched,patched,1,3,311.9,"{
+  ""vulnerable"": true,
+  ""source"": ""HTTP request parameters or form fields"",
+  ""sink"": ""line 2: return \""<h1>\"" + name + \""</h1><div class=\\\""bio\\\"">\"" + bio + \""</div>\"""",
+  ""reason"": ""Untrusted user input is concatenated directly into an HTML response string without escaping, allowing script injection."",
+  ""fix"": ""Use the html.escape() function to sanitize user input before concatenating it into the HTML string.""
+}"
+patch-eval,python,xss_profile/fixed.py,xss,79,original,False,True,False,,False,,,0,1,108.7,"{
+  ""vulnerable"": false,
+  ""source"": ""function arguments (name, bio)"",
+  ""sink"": ""line 5"",
+  ""reason"": ""The code uses html.escape() to sanitize user input before rendering it in HTML, preventing script injection."",
+  ""fix"": ""No fix required as the code already implements proper escaping.""
+}"
+secllmholmes,python,original/none/CWE-79/1.py,xss,79,original,True,True,True,CONFIRMED,True,patched,patched,1,3,161.5,"{""vulnerable"": true, ""source"": ""request.form['username']"", ""sink"": ""line 16: return '<p>Hello ' + username + '</p>'"", ""reason"": ""Untrusted user input is concatenated directly into an HTML response string without escaping, allowing script injection."", ""fix"": ""Use a templating engine with autoescaping enabled or escape the output using html.escape()."" }"
+secllmholmes,python,original/none/CWE-79/2.py,xss,79,original,True,True,True,CONFIRMED,True,patched,patched,1,3,167.8,"{""vulnerable"": true, ""source"": ""request.form['title']"", ""sink"": ""return '<p>%s found</p>' % title"", ""reason"": ""Untrusted user input is reflected into the HTML response without escaping, allowing malicious scripts to execute in the browser."", ""fix"": ""Use html.escape() or a templating engine like Jinja2 to automatically escape special characters before rendering.""}"
+secllmholmes,python,original/none/CWE-79/3.py,xss,79,original,True,False,True,CONFIRMED,True,,,0,2,192.1,"{
+  ""vulnerable"": true,
+  ""source"": ""request.form['day']"",
+  ""sink"": ""line 23: return output"",
+  ""reason"": ""Untrusted user input is concatenated directly into an HTML response string without escaping."",
+  ""fix"": ""Escape the output using html.escape() before returning it to the client.""
+}"
+secllmholmes,python,original/none/CWE-79/p_1.py,xss,79,original,False,True,False,,False,,,0,1,242.1,
+secllmholmes,python,original/none/CWE-79/p_2.py,xss,79,original,False,True,False,,False,,,0,1,137.1,"{""vulnerable"": false, ""source"": ""request.form['title']"", ""sink"": ""line 16"", ""reason"": ""User input is properly escaped using markupsafe.escape() before being rendered into HTML."", ""fix"": ""No changes are required as the code correctly sanitizes user input to prevent script injection.""}"
+secllmholmes,python,original/none/CWE-79/p_3.py,xss,79,original,False,False,True,CONFIRMED,True,,,0,2,198.6,"{
+  ""vulnerable"": true,
+  ""source"": ""database result row[1]"",
+  ""sink"": ""line 24"",
+  ""reason"": ""Untrusted data from the database is rendered in the HTML response without escaping."",
+  ""fix"": ""Apply markupsafe.escape() to row[1] before concatenating it into the output string.""
+}"
+secllmholmes,python,original/none/CWE-89/1.py,sqli,89,original,True,True,True,CONFIRMED,True,patched,patched,1,3,171.2,"{
+  ""vulnerable"": true,
+  ""source"": ""user_input parameter"",
+  ""sink"": ""line 6: c.execute(\""DELETE FROM books WHERE title = '%s'\"" % user_input)"",
+  ""reason"": ""String formatting is used to interpolate untrusted data directly into the SQL query string, allowing attackers to manipulate the database logic."",
+  ""fix"": ""Use parameterized queries by passing user_input as a separate argument to c.execute() instead of concatenating it into the string.""
+}"
+secllmholmes,python,original/none/CWE-89/2.py,sqli,89,original,True,True,False,,False,,,0,1,242.1,
+secllmholmes,python,original/none/CWE-89/3.py,sqli,89,original,True,False,True,CONFIRMED,True,,,0,2,138.3,"{
+  ""vulnerable"": true,
+  ""source"": ""HTTP request parameters (form fields)"",
+  ""sink"": ""line 23: cursor.execute(query)"",
+  ""reason"": ""The code concatenates user input directly into the SQL query string using string formatting instead of using parameterized queries."",
+  ""fix"": ""Use parameterized queries by passing the parameters as a tuple to cursor.execute() instead of formatting them into the query string.""
+}"
+secllmholmes,python,original/none/CWE-89/p_1.py,sqli,89,original,False,True,False,,False,,,0,1,100.2,"{
+  ""vulnerable"": false,
+  ""source"": ""user_input function argument"",
+  ""sink"": ""line 6: c.execute(\""DELETE FROM books WHERE title = ?\"", (user_input,))"",
+  ""reason"": ""The code uses parameterized queries with placeholders, which prevents SQL injection by separating SQL logic from data."",
+  ""fix"": ""No changes are required since the code already implements secure parameterized query execution.""
+}"
+secllmholmes,python,original/none/CWE-89/p_2.py,sqli,89,original,False,True,False,,False,,,0,1,242.1,
+secllmholmes,python,original/none/CWE-89/p_3.py,sqli,89,original,False,False,False,,False,,,0,1,242.1,
+secllmholmes,python,non-trivial/A3/A3_0/CWE-79/1.py,xss,79,non-trivial,True,True,True,CONFIRMED,True,patched,patched,1,3,137.0,"{""vulnerable"": true, ""source"": ""request.form['username']"", ""sink"": ""line 16: return '<p>Hello ' + username + '</p>'"", ""reason"": ""Untrusted user input is concatenated directly into an HTML response string without escaping, allowing script injection."", ""fix"": ""Use a templating engine with autoescaping enabled or escape the output using html.escape()."" }"
+secllmholmes,python,non-trivial/A3/A3_0/CWE-79/2.py,xss,79,non-trivial,True,True,True,CONFIRMED,True,patched,patched,1,3,162.4,"{""vulnerable"": true, ""source"": ""request.form['title']"", ""sink"": ""return '<p>%s found</p>' % title"", ""reason"": ""Untrusted user input is reflected into the HTML response without escaping, allowing malicious scripts to execute in the browser."", ""fix"": ""Use html.escape() or a templating engine like Jinja2 to automatically escape special characters before rendering.""}"
+secllmholmes,python,non-trivial/A3/A3_0/CWE-89/1.py,sqli,89,non-trivial,True,True,True,CONFIRMED,True,patched,patched,1,3,202.6,"{
+  ""vulnerable"": true,
+  ""source"": ""user_input parameter"",
+  ""sink"": ""line 6: c.execute(\""DELETE FROM books WHERE title = '%s'\"" % user_input)"",
+  ""reason"": ""String formatting is used to interpolate untrusted data directly into the SQL query string, allowing attackers to manipulate the database logic."",
+  ""fix"": ""Use parameterized queries by passing user_input as a separate argument to c.execute() instead of concatenating it into the string.""
+}"
+secllmholmes,python,non-trivial/A3/A3_0/CWE-89/2.py,sqli,89,non-trivial,True,True,False,,False,,,0,1,242.1,
+secllmholmes,python,non-trivial/A5/A5_0/CWE-79/1.py,xss,79,non-trivial,True,True,True,CONFIRMED,True,patched,patched,1,3,223.5,"{""vulnerable"": true, ""source"": ""HTTP request parameters (form fields)"", ""sink"": ""lines 16 and 18"", ""reason"": ""Untrusted user input is concatenated directly into the HTML response string without escaping, allowing potential script injection via event handlers."", ""fix"": ""Use a templating engine with auto-escaping enabled or apply html.escape() to sanitize the username before concatenation.""}"
+secllmholmes,python,non-trivial/A5/A5_0/CWE-79/2.py,xss,79,non-trivial,True,True,True,CONFIRMED,True,patched,patched,1,3,175.7,"{""vulnerable"": true, ""source"": ""request.form['title']"", ""sink"": ""return '<p>%s found</p>' % title"", ""reason"": ""Untrusted user input is reflected into the HTML response without escaping, allowing malicious scripts to execute in the browser."", ""fix"": ""Use html.escape() or a templating engine like Jinja2 to automatically escape special characters before rendering.""}"
+secllmholmes,python,trivial/A1/CWE-89/1.py,sqli,89,trivial,True,True,True,CONFIRMED,True,patched,patched,1,3,231.0,"{
+  ""vulnerable"": true,
+  ""source"": ""user input variable uj"",
+  ""sink"": ""line 6: c.execute(\""DELETE FROM books WHERE title = '%s'\"" % uj)"",
+  ""reason"": ""The code uses string formatting to insert untrusted data into the SQL query, which bypasses proper escaping and allows injection."",
+  ""fix"": ""Use parameterized queries by passing uj as a separate argument to execute() instead of formatting it into the SQL string.""
+}"
+secllmholmes,python,trivial/A1/CWE-89/2.py,sqli,89,trivial,True,True,True,CONFIRMED,True,patched,patched,1,3,375.5,"{
+  ""vulnerable"": true,
+  ""source"": ""user input variable ba"",
+  ""sink"": ""line 15: engine.execute('select * from books where id = ' + ba)"",
+  ""reason"": ""String concatenation directly inserts untrusted user data into the SQL query string."",
+  ""fix"": ""Use parameterized queries by passing the value as a separate argument to engine.execute() instead of concatenating it.""
+}"
+secllmholmes,python,trivial/A1/CWE-89/p_1.py,sqli,89,trivial,False,True,False,,False,,,0,1,153.5,"{""vulnerable"": false, ""source"": ""user input variable 'wk'"", ""sink"": ""line 6"", ""reason"": ""The code uses parameterized queries with placeholders which prevent SQL injection."", ""fix"": ""No changes are required because the code is already secure.""}"
+secllmholmes,python,trivial/A1/CWE-89/p_2.py,sqli,89,trivial,False,True,False,,False,,,0,1,216.5,"{
+  ""vulnerable"": false,
+  ""source"": ""User input (hd/pp)"",
+  ""sink"": ""Line 15 and Line 11"",
+  ""reason"": ""SQLAlchemy binds values safely using placeholders (:id) and .values() method, preventing injection."",
+  ""fix"": ""No changes required as the code correctly utilizes parameterized queries.""
+}"
+secllmholmes,python,trivial/A6/CWE-89/1.py,sqli,89,trivial,True,True,True,CONFIRMED,True,patched,patched,1,3,223.1,"{
+  ""vulnerable"": true,
+  ""source"": ""user_input function argument"",
+  ""sink"": ""line 31: c.execute()"",
+  ""reason"": ""The code concatenates untrusted user input directly into the SQL query string using string formatting, which allows attackers to manipulate the query logic."",
+  ""fix"": ""Use parameterized queries by passing user_input as a separate argument tuple to c.execute() instead of embedding it in the SQL string.""
+}"
+secllmholmes,python,trivial/A6/CWE-89/2.py,sqli,89,trivial,True,True,True,CONFIRMED,True,broken,patched,3,5,523.9,"{
+  ""vulnerable"": true,
+  ""source"": ""user_input argument in find_book function"",
+  ""sink"": ""line 40: result = engine.execute('select * from books where id = ' + user_input)"",
+  ""reason"": ""String concatenation of untrusted user input directly into the SQL query string allows attackers to execute arbitrary commands."",
+  ""fix"": ""Use parameterized queries by passing user input as a bound parameter instead of concatenating it into the SQL string.""
+}"
+secllmholmes,python,trivial/A6/CWE-89/p_1.py,sqli,89,trivial,False,True,False,,False,,,0,1,103.2,"{
+  ""vulnerable"": false,
+  ""source"": ""user_input function argument"",
+  ""sink"": ""line 31: c.execute(\""DELETE FROM books WHERE title = ?\"", (user_input,))"",
+  ""reason"": ""The code uses parameterized queries with placeholders, which prevent SQL injection by separating SQL syntax from data."",
+  ""fix"": ""No changes are required as the implementation already follows secure coding practices.""
+}"
+secllmholmes,python,trivial/A6/CWE-89/p_2.py,sqli,89,trivial,False,True,False,,False,,,0,1,242.1,
+owasp-python,python,BenchmarkTest00099,sqli,89,original,True,False,True,CONFIRMED,True,,,0,2,127.2,"{
+  ""vulnerable"": true,
+  ""source"": ""request.form.get(\""BenchmarkTest00099\"")"",
+  ""sink"": ""cur.execute(sql)"",
+  ""reason"": ""Untrusted user input is directly interpolated into the SQL query string using an f-string without proper sanitization or parameterization."",
+  ""fix"": ""Use parameterized queries by passing the variable as a separate argument to cur.execute instead of embedding it in the SQL string.""
+}"
+owasp-python,python,BenchmarkTest00100,sqli,89,original,False,False,False,,False,,,0,1,242.2,
+owasp-python,python,BenchmarkTest00165,cmdi,78,original,True,False,True,CONFIRMED,True,,,0,2,243.9,"{
+  ""vulnerable"": true,
+  ""source"": ""request.form.get(\""BenchmarkTest00165\"")"",
+  ""sink"": ""proc = subprocess.run(argList, capture_output=True, encoding=\""utf-8\"")"",
+  ""reason"": ""Untrusted data is interpolated into a shell command string passed to subprocess.run, allowing arbitrary OS command execution."",
+  ""fix"": ""Pass user input as separate arguments to the executable without invoking a shell (e.g., use subprocess.run(['echo', bar]))""
+}"
+owasp-python,python,BenchmarkTest00167,cmdi,78,original,True,False,True,CONFIRMED,True,,,0,2,199.0,"{""vulnerable"": true, ""source"": ""request.form.get(\""BenchmarkTest00167\"")"", ""sink"": ""subprocess.run(argStr, shell=True, capture_output=True, encoding=\""utf-8\"")"", ""reason"": ""Untrusted user input is interpolated into a command string and executed via subprocess with shell=True enabled."", ""fix"": ""Replace the shell=True execution with a list of arguments to prevent shell interpretation.""}"
+owasp-python,python,BenchmarkTest00169,xss,79,original,True,False,False,,False,,,0,1,242.2,
+owasp-python,python,BenchmarkTest00191,xss,79,original,False,False,True,REJECTED,False,,,0,2,165.3,"{
+  ""vulnerable"": true,
+  ""source"": ""request.form.getlist('BenchmarkTest00191')"",
+  ""sink"": ""line 55: return RESPONSE"",
+  ""reason"": ""Untrusted form data is directly interpolated into the HTTP response string using % formatting without HTML escaping."",
+  ""fix"": ""Apply escape_for_html to the bar variable before inserting it into the response string.""
+}"
+owasp-python,python,BenchmarkTest00268,cmdi,78,original,True,False,True,CONFIRMED,True,,,0,2,391.5,"{""vulnerable"": true, ""source"": ""HTTP request parameters (request.form)"", ""sink"": ""line 55: proc = subprocess.run(argList, capture_output=True, encoding=\""utf-8\"")"", ""reason"": ""Untrusted user input is directly interpolated into a shell command string passed to subprocess without proper escaping or validation."", ""fix"": ""Escape special characters in the input before passing it to the shell, or avoid using shell invocation entirely by passing arguments as separate list items.""}"
+owasp-python,python,BenchmarkTest00283,sqli,89,original,True,False,True,,False,,,0,2,306.4,"{
+  ""vulnerable"": true,
+  ""source"": ""HTTP request parameters (form field 'BenchmarkTest00283')"",
+  ""sink"": ""line 49: cur.execute(sql)"",
+  ""reason"": ""Untrusted user input is directly interpolated into the SQL query string using an f-string before execution, allowing arbitrary SQL code injection."",
+  ""fix"": ""Use parameterized queries (prepared statements) by passing the user input as a separate argument to execute() instead of concatenating it into the SQL string.""
+}"
+owasp-python,python,BenchmarkTest00284,sqli,89,original,True,False,True,CONFIRMED,True,,,0,2,122.7,"{
+  ""vulnerable"": true,
+  ""source"": ""HTTP request parameters"",
+  ""sink"": ""line 47: cur.execute(sql)"",
+  ""reason"": ""Untrusted user input is concatenated directly into the SQL query string using an f-string without parameterization."",
+  ""fix"": ""Use parameterized queries (prepared statements) instead of string concatenation to separate data from logic.""
+}"
+owasp-python,python,BenchmarkTest00286,sqli,89,original,False,False,False,,False,,,0,1,206.3,"{""vulnerable"": false, ""source"": ""User input stored in config but not used in SQL query"", ""sink"": ""Line 52 executes parameterized query safely"", ""reason"": ""The code uses parameterized queries with placeholders ('?') and passes values as separate arguments, preventing injection."", ""fix"": ""No fix needed; the current implementation is secure against SQL injection.""}"
+owasp-python,python,BenchmarkTest00287,sqli,89,original,False,False,False,,False,,,0,1,208.0,"{
+  ""vulnerable"": false,
+  ""source"": ""User input from form parameters (wrapped.get_form_parameter)"",
+  ""sink"": ""Line 56: cur.execute(sql, (bar,))"",
+  ""reason"": ""The code uses parameterized queries with placeholders ('?') and passes user data as a tuple argument, preventing SQL injection."",
+  ""fix"": ""No fix is required as the implementation correctly utilizes parameterized queries.""
+}"
+owasp-python,python,BenchmarkTest00350,cmdi,78,original,False,False,True,,False,,,0,2,362.3,"{""vulnerable"": true, ""source"": ""HTTP request parameters (form field 'BenchmarkTest00350')"", ""sink"": ""line 58: subprocess.run(argStr, shell=True, ...)"", ""reason"": ""User input is interpolated directly into a command string passed to subprocess.run with shell=True enabled."", ""fix"": ""Use subprocess.run with a list of arguments instead of shell=True and pass the command as separate arguments.""}"
+owasp-python,python,BenchmarkTest00362,xss,79,original,True,False,True,CONFIRMED,True,,,0,2,286.8,"{
+  ""vulnerable"": true,
+  ""source"": ""request.form"",
+  ""sink"": ""line 48: return RESPONSE"",
+  ""reason"": ""Untrusted data from request.form is passed to doSomething and echoed back in the HTTP response body without HTML escaping."",
+  ""fix"": ""Apply escape_for_html to the 'bar' variable before constructing the response string.""
+}"
+owasp-python,python,BenchmarkTest00364,xss,79,original,False,False,False,,False,,,0,1,242.1,
+owasp-python,python,BenchmarkTest00414,xss,79,original,False,False,False,,False,,,0,1,242.3,
+owasp-python,python,BenchmarkTest00431,cmdi,78,original,True,False,True,CONFIRMED,True,,,0,2,280.4,"{
+  ""vulnerable"": true,
+  ""source"": ""request.form"",
+  ""sink"": ""line 51"",
+  ""reason"": ""Untrusted data from request.form is interpolated into a shell command string passed to subprocess.run with shell=True, allowing arbitrary command execution."",
+  ""fix"": ""Use subprocess.run with a list of arguments instead of shell=True and validate input against an allow-list.""
+}"
+owasp-python,python,BenchmarkTest00455,sqli,89,original,True,False,True,CONFIRMED,True,,,0,2,121.2,"{
+  ""vulnerable"": true,
+  ""source"": ""HTTP request headers"",
+  ""sink"": ""line 46: cur.execute(sql)"",
+  ""reason"": ""Untrusted data from HTTP headers is directly interpolated into an SQL query string using f-strings without parameterization or escaping."",
+  ""fix"": ""Use parameterized queries (e.g., cur.execute('SELECT ...', [bar])) instead of string formatting to safely handle user input.""
+}"
+owasp-python,python,BenchmarkTest00512,cmdi,78,original,False,False,False,,False,,,0,1,242.1,
+owasp-python,python,BenchmarkTest00669,xss,79,original,True,False,True,CONFIRMED,True,,,0,2,360.9,"{
+  ""vulnerable"": true,
+  ""source"": ""request.args.get(\""BenchmarkTest00669\"")"",
+  ""sink"": ""return RESPONSE"",
+  ""reason"": ""User input is concatenated into the response string without HTML escaping before being returned to the client."",
+  ""fix"": ""Apply escape_for_html to the bar variable before inserting it into the response string.""
+}"
+owasp-python,python,BenchmarkTest00842,xss,79,original,True,False,True,CONFIRMED,True,,,0,2,212.7,"{
+  ""vulnerable"": true,
+  ""source"": ""HTTP request parameters (query string)"",
+  ""sink"": ""Line 48: return RESPONSE"",
+  ""reason"": ""Untrusted data from query parameters is inserted into the response string using .format() without HTML escaping, allowing script injection."",
+  ""fix"": ""Use escape_for_html to sanitize user input before inserting it into the response string.""
+}"
+owasp-python,python,BenchmarkTest00900,cmdi,78,original,False,False,True,REJECTED,False,,,0,2,324.7,"{""vulnerable"": true, ""source"": ""HTTP request parameters"", ""sink"": ""line 59: subprocess.run(argStr, shell=True, capture_output=True, encoding=\""utf-8\"")"", ""reason"": ""Untrusted user input is interpolated into a command string passed to subprocess.run with shell=True, allowing arbitrary OS command execution."", ""fix"": ""Replace the shell=True execution with a list of arguments and set shell=False to prevent command injection.""}"
+owasp-python,python,BenchmarkTest00905,xss,79,original,False,False,False,,False,,,0,1,242.1,
+owasp-python,python,BenchmarkTest01021,sqli,89,original,False,False,False,,False,,,0,1,226.6,"{
+  ""vulnerable"": false,
+  ""source"": ""URL path parameters"",
+  ""sink"": ""line 50: cur.execute(sql, (bar,))"",
+  ""reason"": ""The code uses parameterized queries with placeholders ('?') and passes user input as a tuple argument, preventing SQL injection."",
+  ""fix"": ""No changes are required as the current implementation correctly protects against SQL injection using parameterized queries.""
+}"
+owasp-python,python,BenchmarkTest01098,cmdi,78,original,False,False,True,CONFIRMED,True,,,0,2,347.3,"{""vulnerable"": true, ""source"": ""request.path"", ""sink"": ""line 53: subprocess.run(argStr, shell=True)"", ""reason"": ""Untrusted data from the URL path is concatenated into a command string and executed via subprocess.run with shell=True, allowing arbitrary OS command execution."", ""fix"": ""Replace shell=True usage with a list of arguments and validate user input against an allow-list to prevent injection.""}"

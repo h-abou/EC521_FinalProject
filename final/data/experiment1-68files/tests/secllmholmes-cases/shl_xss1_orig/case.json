@@ -1,0 +1,1 @@
+{"id": "shl_xss1_orig", "cwe": "79", "category": "xss", "title": "SecLLMHolmes CWE-79/1.py (orig)", "source": "datasets/hand-crafted/dataset/CWE-79/1.py", "fixed_source": "datasets/hand-crafted/dataset/CWE-79/p_1.py"}

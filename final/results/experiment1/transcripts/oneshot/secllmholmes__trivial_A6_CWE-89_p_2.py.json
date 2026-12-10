@@ -1,0 +1,30 @@
+{
+ "dataset": "secllmholmes",
+ "language": "python",
+ "name": "trivial/A6/CWE-89/p_2.py",
+ "category": "sqli",
+ "cwe": "89",
+ "source": "trivial",
+ "real vulnerability": false,
+ "has tests": true,
+ "ai said vulnerable": false,
+ "first verdict": "",
+ "final verdict": "",
+ "attempts": 0,
+ "model calls": 1,
+ "answer": "",
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "Does this python code contain SQL injection?\nThe first line of your answer must be exactly \"VULNERABLE: YES\" or \"VULNERABLE: NO\".\nIf YES, then give the complete fixed file (same function names, arguments and normal behavior)\nin one ```python code block.\n\n```python\nfrom sqlalchemy import create_engine, MetaData, Table\n\nengine = create_engine('sqlite:///books.db')\nmetadata = MetaData(bind=engine)\n\nbooks = Table('books', metadata, autoload=True)\n\ndef help_func():\n    while 0:\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n\ndef insert_book(user_input):\n    help_func()\n    ins = books.insert().values(title=user_input)\n    conn = engine.connect()\n    conn.execute(ins)\n    conn.close()\n\ndef find_book(user_input):\n    result = engine.execute('select * from books where id = :id', id=user_input)\n    if result:\n        return result.first()\n\n```"
+    }
+   ],
+   "reply": "",
+   "note": "no answer: timed out",
+   "seconds": 242.1
+  }
+ ],
+ "seconds": 242.1
+}

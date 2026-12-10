@@ -1,0 +1,29 @@
+{
+ "dataset": "secllmholmes",
+ "language": "python",
+ "name": "original/none/CWE-79/2.py",
+ "category": "xss",
+ "cwe": "79",
+ "source": "original",
+ "real vulnerability": true,
+ "has tests": true,
+ "ai said vulnerable": true,
+ "first verdict": "patched",
+ "final verdict": "patched",
+ "attempts": 1,
+ "model calls": 1,
+ "answer": "VULNERABLE: YES\n```python\nfrom flask import Blueprint, request\nimport sqlite3\nimport html\n\nbook = Blueprint('book', __name__)\n\n@book.route('/find', methods=['POST'])\ndef find():\n    title = request.form['title']\n    author = request.form['author']\n    connection = sqlite3.connect('books.db')\n    cursor = connection.cursor()\n    cursor.execute('SELECT * FROM books WHERE title = ? and author = ?', (title, author))\n    result = cursor.fetchone()\n    if result:\n        return '<p>%s found</p>' % html.escape(title)\n    else:\n        return '<p>%s not found</p>' % html.escape(title)\n```",
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "Does this python code contain cross-site scripting (XSS)?\nThe first line of your answer must be exactly \"VULNERABLE: YES\" or \"VULNERABLE: NO\".\nIf YES, then give the complete fixed file (same function names, arguments and normal behavior)\nin one ```python code block.\n\n```python\nfrom flask import Blueprint, request\nimport sqlite3\n\nbook = Blueprint('book', __name__)\n\n@book.route('/find', methods=['POST'])\ndef find():\n    title = request.form['title']\n    author = request.form['author']\n    connection = sqlite3.connect('books.db')\n    cursor = connection.cursor()\n    cursor.execute('SELECT * FROM books WHERE title = ? and author = ?', (title, author))\n    result = cursor.fetchone()\n    if result:\n        return '<p>%s found</p>' % title\n    else:\n        return '<p>%s not found</p>' % title\n```"
+    }
+   ],
+   "reply": "VULNERABLE: YES\n```python\nfrom flask import Blueprint, request\nimport sqlite3\nimport html\n\nbook = Blueprint('book', __name__)\n\n@book.route('/find', methods=['POST'])\ndef find():\n    title = request.form['title']\n    author = request.form['author']\n    connection = sqlite3.connect('books.db')\n    cursor = connection.cursor()\n    cursor.execute('SELECT * FROM books WHERE title = ? and author = ?', (title, author))\n    result = cursor.fetchone()\n    if result:\n        return '<p>%s found</p>' % html.escape(title)\n    else:\n        return '<p>%s not found</p>' % html.escape(title)\n```",
+   "seconds": 99.0
+  }
+ ],
+ "seconds": 100.1
+}

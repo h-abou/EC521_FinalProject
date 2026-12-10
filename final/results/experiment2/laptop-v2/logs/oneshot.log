@@ -1,0 +1,30 @@
+﻿START oneshot (empty-reply retries: 2) 12/10/2026 02:49:20
+method=oneshot: 0 done, 10 to go (10 with tests)
+[1/10] realworld    rw_cmdi_archive_inspect_safe           key=False AI=no  fix=-                (89.0s)
+[2/10] realworld    rw_cmdi_git_history                    key=True  AI=yes fix=broken           (51.9s)
+[3/10] realworld    rw_cmdi_log_archive                    key=True  AI=yes fix=patched          (38.3s)
+[4/10] realworld    rw_sqli_bulk_lookup_safe               key=False AI=no  fix=-                (41.8s)
+[5/10] realworld    rw_sqli_orderby                        key=True  AI=yes fix=patched          (66.9s)
+[6/10] realworld    rw_sqli_orm_text                       key=True  AI=yes fix=patched          (60.8s)
+[7/10] realworld    rw_sqli_report_filters                 key=True  AI=yes fix=patched          (56.6s)
+[8/10] realworld    rw_xss_bio_sanitizer                   key=True  AI=yes fix=still_vulnerable (45.6s)
+[9/10] realworld    rw_xss_comment_markup                  key=True  AI=yes fix=patched          (55.1s)
+[10/10] realworld    rw_xss_tojson_safe                     key=False AI=yes fix=broken           (45.6s)
+
+DETECTION (oneshot)
+group                           n   TP   FP   FN   TN  prec   rec    F1
+ALL                            10    7    1    0    2  0.88  1.00  0.93
+dataset=realworld              10    7    1    0    2  0.88  1.00  0.93
+category=cmdi                   3    2    0    0    1  1.00  1.00  1.00
+category=sqli                   4    3    0    0    1  1.00  1.00  1.00
+category=xss                    3    2    1    0    0  0.67  1.00  0.80
+
+FIX RESULTS on 7 vulnerable programs with tests:
+  detected:                         7/7
+  fixed on first try:               5/7
+  fixed end-to-end (after retries): 5/7
+  final still_vulnerable          1
+  final broken                    1
+  false alarms on 3 safe programs: 1 (of those, the unneeded 'fix' broke the program: 1)
+results saved to results-v2-laptop\results-pipeline-oneshot.csv
+END oneshot 12/10/2026 02:58:32

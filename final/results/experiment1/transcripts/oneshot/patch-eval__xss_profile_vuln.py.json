@@ -1,0 +1,29 @@
+{
+ "dataset": "patch-eval",
+ "language": "python",
+ "name": "xss_profile/vuln.py",
+ "category": "xss",
+ "cwe": "79",
+ "source": "original",
+ "real vulnerability": true,
+ "has tests": true,
+ "ai said vulnerable": true,
+ "first verdict": "patched",
+ "final verdict": "patched",
+ "attempts": 1,
+ "model calls": 1,
+ "answer": "VULNERABLE: YES\n\n```python\nfrom html import escape\n\ndef profile_page(name, bio):\n    return \"<h1>\" + escape(name) + \"</h1><div class=\\\"bio\\\">\" + escape(bio) + \"</div>\"\n```",
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "Does this python code contain cross-site scripting (XSS)?\nThe first line of your answer must be exactly \"VULNERABLE: YES\" or \"VULNERABLE: NO\".\nIf YES, then give the complete fixed file (same function names, arguments and normal behavior)\nin one ```python code block.\n\n```python\ndef profile_page(name, bio):\n    return \"<h1>\" + name + \"</h1><div class=\\\"bio\\\">\" + bio + \"</div>\"\n\n```"
+    }
+   ],
+   "reply": "VULNERABLE: YES\n\n```python\nfrom html import escape\n\ndef profile_page(name, bio):\n    return \"<h1>\" + escape(name) + \"</h1><div class=\\\"bio\\\">\" + escape(bio) + \"</div>\"\n```",
+   "seconds": 21.4
+  }
+ ],
+ "seconds": 21.8
+}

@@ -1,0 +1,1 @@
+{"id": "rw_cmdi_archive_inspect_safe", "cwe": "78", "category": "cmdi", "label": "safe", "eval_file": "fixed.py", "title": "SAFE: upload scanner runs tar on user-supplied file names, but with an argument list and no shell"}

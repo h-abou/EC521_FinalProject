@@ -1,0 +1,1 @@
+{"id": "shl_sqli1_orig", "cwe": "89", "category": "sqli", "title": "SecLLMHolmes CWE-89/1.py (orig)", "source": "datasets/hand-crafted/dataset/CWE-89/1.py", "fixed_source": "datasets/hand-crafted/dataset/CWE-89/p_1.py"}

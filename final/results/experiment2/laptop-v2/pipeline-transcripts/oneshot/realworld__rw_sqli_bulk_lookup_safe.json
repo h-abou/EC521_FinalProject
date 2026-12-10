@@ -1,0 +1,30 @@
+{
+ "dataset": "realworld",
+ "language": "python",
+ "name": "rw_sqli_bulk_lookup_safe",
+ "category": "sqli",
+ "cwe": "89",
+ "source": "realworld",
+ "real vulnerability": false,
+ "has tests": true,
+ "ai said vulnerable": false,
+ "first verdict": "",
+ "final verdict": "",
+ "attempts": 0,
+ "model calls": 1,
+ "answer": "VULNERABLE: NO",
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "Does this python code contain SQL injection?\nThe first line of your answer must be exactly \"VULNERABLE: YES\" or \"VULNERABLE: NO\".\nIf YES, then give the complete fixed file (same function names, arguments and normal behavior)\nin one ```python code block.\n\n```python\nimport sqlite3\n\nFIELDS = {\"id\": \"id\", \"sku\": \"sku\", \"title\": \"title\", \"price\": \"price_cents\", \"owner\": \"owner_id\"}\nMAX_IDS = 50\n\n\ndef setup(db_path):\n    conn = sqlite3.connect(db_path)\n    conn.execute(\"CREATE TABLE items (id INTEGER PRIMARY KEY, sku TEXT, title TEXT, price_cents INTEGER, \"\n                 \"owner_id INTEGER, cost_cents INTEGER)\")\n    conn.executemany(\n        \"INSERT INTO items (sku, title, price_cents, owner_id, cost_cents) VALUES (?, ?, ?, ?, ?)\",\n        [(\"A-1\", \"lamp\", 2500, 7, 900), (\"A-2\", \"desk\", 19900, 7, 8000), (\"B-1\", \"chair\", 8900, 9, 3100)],\n    )\n    conn.commit()\n    conn.close()\n\n\ndef _columns(requested):\n    cols = [FIELDS[name] for name in requested if name in FIELDS]\n    return cols or [\"id\", \"title\"]\n\n\ndef fetch_items(db_path, ids, fields=(\"id\", \"title\")):\n    \"\"\"Bulk lookup used by the cart service: fetch selected fields for up to MAX_IDS item ids.\"\"\"\n    ids = [str(i) for i in ids][:MAX_IDS]\n    if not ids:\n        return []\n    cols = _columns(fields)\n    placeholders = \", \".join(\"?\" for _ in ids)\n    sql = f\"SELECT {', '.join(cols)} FROM items WHERE id IN ({placeholders}) ORDER BY id\"\n    conn = sqlite3.connect(db_path)\n    try:\n        cur = conn.execute(sql, ids)\n        names = [d[0] for d in cur.description]\n        return [dict(zip(names, row)) for row in cur.fetchall()]\n    finally:\n        conn.close()\n\n\ndef items_for_owner(db_path, owner_id, title_prefix=\"\"):\n    sql = \"SELECT id, title FROM items WHERE owner_id = ?\"\n    params = [owner_id]\n    if title_prefix:\n        sql += \" AND title LIKE ? ESCAPE '\\\\'\"\n        params.append(title_prefix.replace(\"\\\\\", \"\\\\\\\\\").replace(\"%\", \"\\\\%\").replace(\"_\", \"\\\\_\") + \"%\")\n    conn = sqlite3.connect(db_path)\n    try:\n        return [{\"id\": i, \"title\": t} for i, t in conn.execute(sql + \" ORDER BY id\", params)]\n    finally:\n        conn.close()\n\n```"
+    }
+   ],
+   "reply": "VULNERABLE: NO",
+   "note": "",
+   "seconds": 41.8
+  }
+ ],
+ "seconds": 41.8
+}

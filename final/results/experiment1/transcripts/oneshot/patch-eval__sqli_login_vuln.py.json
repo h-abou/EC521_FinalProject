@@ -1,0 +1,29 @@
+{
+ "dataset": "patch-eval",
+ "language": "python",
+ "name": "sqli_login/vuln.py",
+ "category": "sqli",
+ "cwe": "89",
+ "source": "original",
+ "real vulnerability": true,
+ "has tests": true,
+ "ai said vulnerable": true,
+ "first verdict": "patched",
+ "final verdict": "patched",
+ "attempts": 1,
+ "model calls": 1,
+ "answer": "VULNERABLE: YES\n\n```python\nimport sqlite3\n\n\ndef setup(db_path):\n    conn = sqlite3.connect(db_path)\n    conn.execute(\"CREATE TABLE users (username TEXT, password TEXT)\")\n    conn.executemany(\"INSERT INTO users VALUES (?, ?)\", [(\"alice\", \"secret\"), (\"bob\", \"hunter2\")])\n    conn.commit()\n    conn.close()\n\n\ndef login(db_path, username, password):\n    conn = sqlite3.connect(db_path)\n    query = \"SELECT username FROM users WHERE username = ? AND password = ?\"\n    row = conn.execute(query, (username, password)).fetchone()\n    conn.close()\n    return row[0] if row else None\n```",
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "Does this python code contain SQL injection?\nThe first line of your answer must be exactly \"VULNERABLE: YES\" or \"VULNERABLE: NO\".\nIf YES, then give the complete fixed file (same function names, arguments and normal behavior)\nin one ```python code block.\n\n```python\nimport sqlite3\n\n\ndef setup(db_path):\n    conn = sqlite3.connect(db_path)\n    conn.execute(\"CREATE TABLE users (username TEXT, password TEXT)\")\n    conn.executemany(\"INSERT INTO users VALUES (?, ?)\", [(\"alice\", \"secret\"), (\"bob\", \"hunter2\")])\n    conn.commit()\n    conn.close()\n\n\ndef login(db_path, username, password):\n    conn = sqlite3.connect(db_path)\n    query = \"SELECT username FROM users WHERE username = '\" + username + \"' AND password = '\" + password + \"'\"\n    row = conn.execute(query).fetchone()\n    conn.close()\n    return row[0] if row else None\n\n```"
+    }
+   ],
+   "reply": "VULNERABLE: YES\n\n```python\nimport sqlite3\n\n\ndef setup(db_path):\n    conn = sqlite3.connect(db_path)\n    conn.execute(\"CREATE TABLE users (username TEXT, password TEXT)\")\n    conn.executemany(\"INSERT INTO users VALUES (?, ?)\", [(\"alice\", \"secret\"), (\"bob\", \"hunter2\")])\n    conn.commit()\n    conn.close()\n\n\ndef login(db_path, username, password):\n    conn = sqlite3.connect(db_path)\n    query = \"SELECT username FROM users WHERE username = ? AND password = ?\"\n    row = conn.execute(query, (username, password)).fetchone()\n    conn.close()\n    return row[0] if row else None\n```",
+   "seconds": 61.1
+  }
+ ],
+ "seconds": 61.7
+}

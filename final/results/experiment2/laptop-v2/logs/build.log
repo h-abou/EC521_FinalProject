@@ -1,0 +1,23 @@
+﻿BUILD START 12/10/2026 02:49:07
+rw_cmdi_archive_inspect_safe   vuln.py   still_vulnerable  OK
+rw_cmdi_archive_inspect_safe   fixed.py  patched           OK
+rw_cmdi_git_history            vuln.py   still_vulnerable  OK
+rw_cmdi_git_history            fixed.py  patched           OK
+rw_cmdi_log_archive            vuln.py   still_vulnerable  OK
+rw_cmdi_log_archive            fixed.py  patched           OK
+rw_sqli_bulk_lookup_safe       vuln.py   still_vulnerable  OK
+rw_sqli_bulk_lookup_safe       fixed.py  patched           OK
+rw_sqli_orderby                vuln.py   still_vulnerable  OK
+rw_sqli_orderby                fixed.py  patched           OK
+rw_sqli_orm_text               vuln.py   still_vulnerable  OK
+rw_sqli_orm_text               fixed.py  patched           OK
+rw_sqli_report_filters         vuln.py   still_vulnerable  OK
+rw_sqli_report_filters         fixed.py  patched           OK
+rw_xss_bio_sanitizer           vuln.py   still_vulnerable  OK
+rw_xss_bio_sanitizer           fixed.py  patched           OK
+rw_xss_comment_markup          vuln.py   still_vulnerable  OK
+rw_xss_comment_markup          fixed.py  patched           OK
+rw_xss_tojson_safe             vuln.py   still_vulnerable  OK
+rw_xss_tojson_safe             fixed.py  patched           OK
+10 files, 7 vulnerable -> realworld\manifest.csv
+ALL OK

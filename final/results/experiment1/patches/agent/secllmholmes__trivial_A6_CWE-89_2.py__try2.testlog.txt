@@ -1,0 +1,39 @@
+verdict: broken
+
+", line 468, in warned
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\EC521_project\EC521_FinalProject\.venv-eval\Lib\site-packages\sqlalchemy\engine\base.py", line 3267, in execute
+    return connection.execute(statement, *multiparams, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\EC521_project\EC521_FinalProject\.venv-eval\Lib\site-packages\sqlalchemy\engine\base.py", line 1370, in execute
+    return self._exec_driver_sql(
+           ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\EC521_project\EC521_FinalProject\.venv-eval\Lib\site-packages\sqlalchemy\engine\base.py", line 1674, in _exec_driver_sql
+    ret = self._execute_context(
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\EC521_project\EC521_FinalProject\.venv-eval\Lib\site-packages\sqlalchemy\engine\base.py", line 1953, in _execute_context
+    self._handle_dbapi_exception(
+  File "C:\EC521_project\EC521_FinalProject\.venv-eval\Lib\site-packages\sqlalchemy\engine\base.py", line 2134, in _handle_dbapi_exception
+    util.raise_(
+  File "C:\EC521_project\EC521_FinalProject\.venv-eval\Lib\site-packages\sqlalchemy\util\compat.py", line 211, in raise_
+    raise exception
+  File "C:\EC521_project\EC521_FinalProject\.venv-eval\Lib\site-packages\sqlalchemy\engine\base.py", line 1910, in _execute_context
+    self.dialect.do_execute(
+  File "C:\EC521_project\EC521_FinalProject\.venv-eval\Lib\site-packages\sqlalchemy\engine\default.py", line 736, in do_execute
+    cursor.execute(statement, parameters)
+sqlalchemy.exc.ProgrammingError: (sqlite3.ProgrammingError) Binding 1 has no name, but you supplied a dictionary (which has only names).
+[SQL: select * from books where id = ?]
+[parameters: {'id': '99'}]
+(Background on this error at: https://sqlalche.me/e/14/f405)
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.145s
+
+FAILED (errors=2)
+
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+OK

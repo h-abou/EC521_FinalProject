@@ -1,0 +1,28 @@
+verdict: broken
+
+F
+======================================================================
+FAIL: test_prefix_search (__main__.Functional.test_prefix_search)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\sreer\AppData\Local\Temp\patch-eval-xsn1kkho\test_functional.py", line 18, in test_prefix_search
+    self.assertEqual(app.search(self.db, "ap"), ["apple", "apricot"])
+AssertionError: Lists differ: [] != ['apple', 'apricot']
+
+Second list contains 2 additional elements.
+First extra element 0:
+'apple'
+
+- []
++ ['apple', 'apricot']
+
+----------------------------------------------------------------------
+Ran 1 test in 0.023s
+
+FAILED (failures=1)
+
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.014s
+
+OK

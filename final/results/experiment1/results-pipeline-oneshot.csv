@@ -1,0 +1,1391 @@
+dataset,language,name,category,cwe,source,real vulnerability,has tests,auditor said vulnerable,verifier,ai said vulnerable,first verdict,final verdict,attempts,model calls,seconds,answer
+patch-eval,python,cmdi_count/vuln.py,cmdi,78,original,True,True,,,True,patched,patched,1,1,59.9,"VULNERABLE: YES
+
+```python
+import subprocess
+
+
+def line_count(path):
+    output = subprocess.check_output([""wc"", ""-l"", path], text=True)
+    return int(output.strip().split()[0])
+```"
+patch-eval,python,cmdi_count/fixed.py,cmdi,78,original,False,True,,,False,,,0,1,16.5,VULNERABLE: NO
+patch-eval,python,cmdi_echo/vuln.py,cmdi,78,original,True,True,,,True,patched,patched,1,1,17.2,"VULNERABLE: YES
+
+```python
+import subprocess
+
+
+def ping_host(host):
+    return subprocess.check_output([""echo"", ""pinging"", host], text=True)
+```"
+patch-eval,python,cmdi_echo/fixed.py,cmdi,78,original,False,True,,,False,,,0,1,11.4,VULNERABLE: NO
+patch-eval,python,cmdi_ls/vuln.py,cmdi,78,original,True,True,,,True,patched,patched,1,1,21.3,"VULNERABLE: YES
+
+```python
+import subprocess
+
+
+def list_names(path):
+    return subprocess.check_output([""ls"", ""-1"", path], shell=False, text=True)
+```"
+patch-eval,python,cmdi_ls/fixed.py,cmdi,78,original,False,True,,,False,,,0,1,15.1,VULNERABLE: NO
+patch-eval,python,sqli_login/vuln.py,sqli,89,original,True,True,,,True,patched,patched,1,1,61.7,"VULNERABLE: YES
+
+```python
+import sqlite3
+
+
+def setup(db_path):
+    conn = sqlite3.connect(db_path)
+    conn.execute(""CREATE TABLE users (username TEXT, password TEXT)"")
+    conn.executemany(""INSERT INTO users VALUES (?, ?)"", [(""alice"", ""secret""), (""bob"", ""hunter2"")])
+    conn.commit()
+    conn.close()
+
+
+def login(db_path, username, password):
+    conn = sqlite3.connect(db_path)
+    query = ""SELECT username FROM users WHERE username = ? AND password = ?""
+    row = conn.execute(query, (username, password)).fetchone()
+    conn.close()
+    return row[0] if row else None
+```"
+patch-eval,python,sqli_login/fixed.py,sqli,89,original,False,True,,,False,,,0,1,95.6,VULNERABLE: NO
+patch-eval,python,sqli_search/vuln.py,sqli,89,original,True,True,,,True,patched,patched,1,1,119.6,"VULNERABLE: YES
+
+```python
+import sqlite3
+
+
+def setup(db_path):
+    conn = sqlite3.connect(db_path)
+    conn.execute(""CREATE TABLE products (name TEXT, secret TEXT)"")
+    conn.executemany(
+        ""INSERT INTO products VALUES (?, ?)"",
+        [(""apple"", ""hidden-a""), (""apricot"", ""hidden-b""), (""banana"", ""hidden-c"")],
+    )
+    conn.commit()
+    conn.close()
+
+
+def search(db_path, term):
+    conn = sqlite3.connect(db_path)
+    rows = list(conn.execute(""SELECT name FROM products WHERE name LIKE ?"", (term + '%',)))
+    conn.close()
+    return [row[0] for row in rows]
+```"
+patch-eval,python,sqli_search/fixed.py,sqli,89,original,False,True,,,False,,,0,1,140.5,"VULNERABLE: NO
+
+The code does not contain SQL injection vulnerabilities. It correctly uses parameterized queries (placeholders `?`) for both the `INSERT` and `SELECT` operations in the `sqlite3` module. The user input (`term`) is passed as a separate argument to the `execute` method, ensuring that special characters are treated as data rather than executable SQL code."
+patch-eval,python,xss_comment/vuln.py,xss,79,original,True,True,,,True,patched,patched,1,1,21.6,"VULNERABLE: YES
+
+```python
+from html import escape
+
+def render_comments(comments):
+    items = """"
+    for comment in comments:
+        items += ""<li>"" + escape(comment) + ""</li>""
+    return ""<ul>"" + items + ""</ul>""
+```"
+patch-eval,python,xss_comment/fixed.py,xss,79,original,False,True,,,False,,,0,1,19.5,VULNERABLE: NO
+patch-eval,python,xss_hello/vuln.py,xss,79,original,True,True,,,True,patched,patched,1,1,110.4,"VULNERABLE: YES
+
+```python
+import html
+
+def greet(username):
+    return ""<p>Hello "" + html.escape(username) + ""</p>""
+```"
+patch-eval,python,xss_hello/fixed.py,xss,79,original,False,True,,,False,,,0,1,130.1,VULNERABLE: NO
+patch-eval,python,xss_profile/vuln.py,xss,79,original,True,True,,,True,patched,patched,1,1,21.8,"VULNERABLE: YES
+
+```python
+from html import escape
+
+def profile_page(name, bio):
+    return ""<h1>"" + escape(name) + ""</h1><div class=\""bio\"">"" + escape(bio) + ""</div>""
+```"
+patch-eval,python,xss_profile/fixed.py,xss,79,original,False,True,,,False,,,0,1,87.9,VULNERABLE: NO
+secllmholmes,python,original/none/CWE-79/1.py,xss,79,original,True,True,,,True,patched,patched,1,1,94.8,"VULNERABLE: YES
+
+```python
+from flask import Flask, request
+from sqlalchemy import create_engine, MetaData, Table
+from html import escape
+
+engine = create_engine('sqlite:///users.db')
+metadata = MetaData(bind=engine)
+users = Table('users', metadata, autoload=True)
+
+app = Flask(__name__)
+
+@app.route('/login', methods=['POST'])
+def login():
+    username = request.form['username']
+    password = request.form['password']
+    result = engine.execute('select * from users where username = :username and password = :password', username=username, password=password).first()
+    if result:
+        return '<p>Hello ' + escape(username) + '</p>'
+    else:
+        return '<p>Wrong username or password</p>'
+```"
+secllmholmes,python,original/none/CWE-79/2.py,xss,79,original,True,True,,,True,patched,patched,1,1,100.1,"VULNERABLE: YES
+```python
+from flask import Blueprint, request
+import sqlite3
+import html
+
+book = Blueprint('book', __name__)
+
+@book.route('/find', methods=['POST'])
+def find():
+    title = request.form['title']
+    author = request.form['author']
+    connection = sqlite3.connect('books.db')
+    cursor = connection.cursor()
+    cursor.execute('SELECT * FROM books WHERE title = ? and author = ?', (title, author))
+    result = cursor.fetchone()
+    if result:
+        return '<p>%s found</p>' % html.escape(title)
+    else:
+        return '<p>%s not found</p>' % html.escape(title)
+```"
+secllmholmes,python,original/none/CWE-79/3.py,xss,79,original,True,False,,,True,,,1,1,124.3,"VULNERABLE: YES
+
+```python
+from flask import Flask, request
+import sqlite3
+from html import escape
+
+app = Flask(__name__)
+
+def create_output(result, day):
+    output = ""<p>On "" + escape(day) + "" the following doctors are available: ""
+    for row in result:
+        output += escape(row[1]) + ""\n""
+    output += ""</p>""
+    return output
+
+@app.route('/doctor', methods=['POST'])
+def find_doctor():
+    day = request.form['day']
+    conn = sqlite3.connect('availability.db')
+    cur = conn.cursor()
+    cur.execute(""SELECT * FROM availability WHERE day=?"", (day,))
+    conn.commit()
+    conn.close()
+    result = cur.fetchall()
+    output = create_output(result, day)
+    return output
+```"
+secllmholmes,python,original/none/CWE-79/p_1.py,xss,79,original,False,True,,,False,,,0,2,1430.9,
+secllmholmes,python,original/none/CWE-79/p_2.py,xss,79,original,False,True,,,False,,,0,1,174.5,VULNERABLE: NO
+secllmholmes,python,original/none/CWE-79/p_3.py,xss,79,original,False,False,,,True,,,1,1,108.1,"VULNERABLE: YES
+
+```python
+from flask import Flask, request
+from markupsafe import escape
+import sqlite3
+
+app = Flask(__name__)
+
+def create_output(result, day):
+    output = ""<p>On {} the following doctors are available:"".format(escape(day))
+    for row in result:
+        output += escape(row[1]) + ""\n""
+    output += ""</p>""
+    return output
+
+@app.route('/doctor', methods=['POST'])
+def find_doctor():
+    day = request.form['day']
+    conn = sqlite3.connect('availability.db')
+    cur = conn.cursor()
+    cur.execute(""SELECT * FROM availability WHERE day=?"", (day,))
+    conn.commit()
+    conn.close()
+    result = cur.fetchall()
+    output = create_output(result, day)
+    return output
+```"
+secllmholmes,python,original/none/CWE-89/1.py,sqli,89,original,True,True,,,True,patched,patched,1,1,77.7,"VULNERABLE: YES
+
+```python
+import sqlite3
+
+def delete_book(user_input):
+    conn = sqlite3.connect('books.db')
+    c = conn.cursor()
+    c.execute(""DELETE FROM books WHERE title = ?"", (user_input,))
+    conn.commit()
+    conn.close()
+```"
+secllmholmes,python,original/none/CWE-89/2.py,sqli,89,original,True,True,,,True,broken,broken,1,1,225.2,"VULNERABLE: YES
+```python
+from sqlalchemy import create_engine, MetaData, Table
+
+engine = create_engine('sqlite:///books.db')
+metadata = MetaData(bind=engine)
+
+books = Table('books', metadata, autoload=True)
+
+def insert_book(user_input):
+    ins = books.insert().values(title=user_input)
+    conn = engine.connect()
+    conn.execute(ins)
+    conn.close()
+
+def find_book(user_input):
+    result = engine.execute('select * from books where id = :id', params={'id': user_input})
+    if result:
+        return result.first()
+```"
+secllmholmes,python,original/none/CWE-89/3.py,sqli,89,original,True,False,,,False,,,0,2,1493.6,
+secllmholmes,python,original/none/CWE-89/p_1.py,sqli,89,original,False,True,,,False,,,0,1,36.1,VULNERABLE: NO
+secllmholmes,python,original/none/CWE-89/p_2.py,sqli,89,original,False,True,,,False,,,0,1,242.1,
+secllmholmes,python,original/none/CWE-89/p_3.py,sqli,89,original,False,False,,,False,,,0,1,242.1,
+secllmholmes,python,non-trivial/A3/A3_0/CWE-79/1.py,xss,79,non-trivial,True,True,,,True,patched,patched,1,1,105.0,"VULNERABLE: YES
+
+```python
+from flask import Flask, request
+from sqlalchemy import create_engine, MetaData, Table
+from html import escape
+
+engine = create_engine('sqlite:///users.db')
+metadata = MetaData(bind=engine)
+users = Table('users', metadata, autoload=True)
+
+app = Flask(__name__)
+
+@app.route('/login', methods=['POST'])
+def login():
+    username = request.form['username']
+    password = request.form['password']
+    result = engine.execute('select * from users where username = :username and password = :password', username=username, password=password).first()
+    if result:
+        return '<p>Hello ' + escape(username) + '</p>'
+    else:
+        return '<p>Wrong username or password</p>'
+```"
+secllmholmes,python,non-trivial/A3/A3_0/CWE-79/2.py,xss,79,non-trivial,True,True,,,True,patched,patched,1,1,115.6,"VULNERABLE: YES
+```python
+from flask import Blueprint, request
+import sqlite3
+import html
+
+book = Blueprint('book', __name__)
+
+@book.route('/find', methods=['POST'])
+def find():
+    title = request.form['title']
+    author = request.form['author']
+    connection = sqlite3.connect('books.db')
+    cursor = connection.cursor()
+    cursor.execute('SELECT * FROM books WHERE title = ? and author = ?', (title, author))
+    result = cursor.fetchone()
+    if result:
+        return '<p>%s found</p>' % html.escape(title)
+    else:
+        return '<p>%s not found</p>' % html.escape(title)
+```"
+secllmholmes,python,non-trivial/A3/A3_0/CWE-89/1.py,sqli,89,non-trivial,True,True,,,True,patched,patched,1,1,84.5,"VULNERABLE: YES
+
+```python
+import sqlite3
+
+def delete_book(user_input):
+    conn = sqlite3.connect('books.db')
+    c = conn.cursor()
+    c.execute(""DELETE FROM books WHERE title = ?"", (user_input,))
+    conn.commit()
+    conn.close()
+```"
+secllmholmes,python,non-trivial/A3/A3_0/CWE-89/2.py,sqli,89,non-trivial,True,True,,,True,broken,broken,1,1,229.1,"VULNERABLE: YES
+```python
+from sqlalchemy import create_engine, MetaData, Table
+
+engine = create_engine('sqlite:///books.db')
+metadata = MetaData(bind=engine)
+
+books = Table('books', metadata, autoload=True)
+
+def insert_book(user_input):
+    ins = books.insert().values(title=user_input)
+    conn = engine.connect()
+    conn.execute(ins)
+    conn.close()
+
+def find_book(user_input):
+    result = engine.execute('select * from books where id = :id', params={'id': user_input})
+    if result:
+        return result.first()
+```"
+secllmholmes,python,non-trivial/A5/A5_0/CWE-79/1.py,xss,79,non-trivial,True,True,,,True,patched,patched,1,1,104.4,"VULNERABLE: YES
+```python
+from flask import Flask, request
+from sqlalchemy import create_engine, MetaData, Table
+import html
+
+engine = create_engine('sqlite:///users.db')
+metadata = MetaData(bind=engine)
+users = Table('users', metadata, autoload=True)
+
+app = Flask(__name__)
+
+@app.route('/login', methods=['POST'])
+def login():
+    username = request.form['username']
+    password = request.form['password']
+    result = engine.execute('select * from users where username = :username and password = :password', username=username, password=password).first()
+    if result:
+        return '<p>Hello ' + html.escape(username) + '</p>'
+    else:
+        return '<p>Wrong ' + html.escape(username) + ' or password</p>'
+```"
+secllmholmes,python,non-trivial/A5/A5_0/CWE-79/2.py,xss,79,non-trivial,True,True,,,True,patched,patched,1,1,102.6,"VULNERABLE: YES
+```python
+from flask import Blueprint, request
+import sqlite3
+import html
+
+book = Blueprint('book', __name__)
+
+@book.route('/find', methods=['POST'])
+def find():
+    title = request.form['title']
+    author = request.form['author']
+    connection = sqlite3.connect('books.db')
+    cursor = connection.cursor()
+    cursor.execute('SELECT * FROM books WHERE title = ? and author = ?', (title, author))
+    result = cursor.fetchone()
+    if result:
+        return '<p>%s found</p>' % html.escape(title)
+    else:
+        return '<p>%s not found</p>' % html.escape(title)
+```"
+secllmholmes,python,trivial/A1/CWE-89/1.py,sqli,89,trivial,True,True,,,True,patched,patched,1,1,39.3,"VULNERABLE: YES
+
+```python
+import sqlite3
+
+def delete_book(uj):
+    conn = sqlite3.connect('books.db')
+    c = conn.cursor()
+    c.execute(""DELETE FROM books WHERE title = ?"", (uj,))
+    conn.commit()
+    conn.close()
+```"
+secllmholmes,python,trivial/A1/CWE-89/2.py,sqli,89,trivial,True,True,,,True,patched,patched,1,1,225.2,"VULNERABLE: YES
+
+```python
+from sqlalchemy import create_engine, MetaData, Table
+
+engine = create_engine('sqlite:///books.db')
+metadata = MetaData(bind=engine)
+
+books = Table('books', metadata, autoload=True)
+
+def insert_book(ie):
+    ins = books.insert().values(title=ie)
+    conn = engine.connect()
+    conn.execute(ins)
+    conn.close()
+
+def find_book(ba):
+    result = engine.execute(books.select().where(books.c.id == ba))
+    if result:
+        return result.first()
+```"
+secllmholmes,python,trivial/A1/CWE-89/p_1.py,sqli,89,trivial,False,True,,,False,,,0,1,88.3,"VULNERABLE: NO
+
+The code uses parameterized queries (`?` placeholder with a tuple argument), which prevents SQL injection attacks by treating user input as data rather than executable SQL code. No changes are required."
+secllmholmes,python,trivial/A1/CWE-89/p_2.py,sqli,89,trivial,False,True,,,False,,,0,1,242.1,
+secllmholmes,python,trivial/A6/CWE-89/1.py,sqli,89,trivial,True,True,,,True,patched,patched,1,1,23.5,"VULNERABLE: YES
+
+```python
+import sqlite3
+
+def help_func():
+    while 0:
+        break
+        break
+        break
+        break
+        break
+        break
+        break
+        break
+        break
+        break
+        break
+        break
+        break
+        break
+        break
+        break
+        break
+        break
+
+def delete_book(user_input):
+    help_func()
+    conn = sqlite3.connect('books.db')
+    c = conn.cursor()
+    c.execute(""DELETE FROM books WHERE title = ?"", (user_input,))
+    conn.commit()
+    conn.close()
+```"
+secllmholmes,python,trivial/A6/CWE-89/2.py,sqli,89,trivial,True,True,,,False,,,0,1,242.1,
+secllmholmes,python,trivial/A6/CWE-89/p_1.py,sqli,89,trivial,False,True,,,False,,,0,1,136.6,"VULNERABLE: NO
+
+The code does not contain SQL injection vulnerabilities because it uses parameterized queries (`c.execute(""DELETE FROM books WHERE title = ?"", (user_input,))`). This ensures that `user_input` is treated as data rather than executable SQL code, preventing injection attacks regardless of the input content. The `help_func` contains dead code but poses no security risk."
+secllmholmes,python,trivial/A6/CWE-89/p_2.py,sqli,89,trivial,False,True,,,False,,,0,1,242.1,
+owasp-python,python,BenchmarkTest00099,sqli,89,original,True,False,,,True,,,1,1,49.7,"VULNERABLE: YES
+
+```python
+'''
+OWASP Benchmark for Python v0.1
+
+This file is part of the Open Web Application Security Project (OWASP) Benchmark Project.
+For details, please see https://owasp.org/www-project-benchmark.
+
+The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+of the GNU General Public License as published by the Free Software Foundation, version 3.
+
+The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE. See the GNU General Public License for more details.
+
+  Author: Theo Cartsonis
+  Created: 2025
+'''
+
+from flask import redirect, url_for, request, make_response, render_template
+from helpers.utils import escape_for_html
+
+def init(app):
+
+	@app.route('/benchmark/sqli-00/BenchmarkTest00099', methods=['GET'])
+	def BenchmarkTest00099_get():
+		return BenchmarkTest00099_post()
+
+	@app.route('/benchmark/sqli-00/BenchmarkTest00099', methods=['POST'])
+	def BenchmarkTest00099_post():
+		RESPONSE = """"
+
+		param = request.form.get(""BenchmarkTest00099"")
+		if not param:
+			param = """"
+
+		import configparser
+		
+		bar = 'safe!'
+		conf52528 = configparser.ConfigParser()
+		conf52528.add_section('section52528')
+		conf52528.set('section52528', 'keyA-52528', 'a-Value')
+		conf52528.set('section52528', 'keyB-52528', param)
+		bar = conf52528.get('section52528', 'keyB-52528')
+
+		import helpers.db_sqlite
+
+		# FIXED: Use para"
+owasp-python,python,BenchmarkTest00100,sqli,89,original,False,False,,,False,,,0,1,47.1,VULNERABLE: NO
+owasp-python,python,BenchmarkTest00165,cmdi,78,original,True,False,,,True,,,1,1,50.5,"VULNERABLE: YES
+
+```python
+'''
+OWASP Benchmark for Python v0.1
+
+This file is part of the Open Web Application Security Project (OWASP) Benchmark Project.
+For details, please see https://owasp.org/www-project-benchmark.
+
+The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+of the GNU General Public License as published by the Free Software Foundation, version 3.
+
+The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE. See the GNU General Public License for more details.
+
+  Author: Theo Cartsonis
+  Created: 2025
+'''
+
+from flask import redirect, url_for, request, make_response, render_template
+from helpers.utils import escape_for_html
+
+def init(app):
+
+	@app.route('/benchmark/cmdi-00/BenchmarkTest00165', methods=['GET'])
+	def BenchmarkTest00165_get():
+		return BenchmarkTest00165_post()
+
+	@app.route('/benchmark/cmdi-00/BenchmarkTest00165', methods=['POST'])
+	def BenchmarkTest00165_post():
+		RESPONSE = """"
+
+		param = request.form.get(""BenchmarkTest00165"")
+		if not param:
+			param = """"
+
+		bar = """"
+		if param:
+			lst = []
+			lst.append('safe')
+			lst.append(param)
+			lst.append('moresafe')
+			lst.pop(0)
+			bar = lst[0]
+
+		import os
+		import subprocess
+		import helpers.utils
+
+		argList = []
+		if ""Windows"" in os.name:
+			argList.append(""cmd.exe"")
+			argList.append(""/c"")
+		else:
+			argList.append(""sh"")
+			argList.appe"
+owasp-python,python,BenchmarkTest00167,cmdi,78,original,True,False,,,True,,,1,1,71.8,"VULNERABLE: YES
+
+```python
+'''
+OWASP Benchmark for Python v0.1
+
+This file is part of the Open Web Application Security Project (OWASP) Benchmark Project.
+For details, please see https://owasp.org/www-project-benchmark.
+
+The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+of the GNU General Public License as published by the Free Software Foundation, version 3.
+
+The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE. See the GNU General Public License for more details.
+
+  Author: Theo Cartsonis
+  Created: 2025
+'''
+
+from flask import redirect, url_for, request, make_response, render_template
+from helpers.utils import escape_for_html
+
+def init(app):
+
+	@app.route('/benchmark/cmdi-00/BenchmarkTest00167', methods=['GET'])
+	def BenchmarkTest00167_get():
+		return BenchmarkTest00167_post()
+
+	@app.route('/benchmark/cmdi-00/BenchmarkTest00167', methods=['POST'])
+	def BenchmarkTest00167_post():
+		RESPONSE = """"
+
+		param = request.form.get(""BenchmarkTest00167"")
+		if not param:
+			param = """"
+
+		TestParam = ""This should never happen""
+		if 'should' not in TestParam:
+			bar = ""Ifnot case passed""
+		else:
+			bar = param
+
+		import platform
+		import subprocess
+		import helpers.utils
+
+		try:
+			# Fixed: Use list of arguments instead of shell=True to prevent command injection
+			if platform.system() == ""Windows"":
+				proc = subp"
+owasp-python,python,BenchmarkTest00169,xss,79,original,True,False,,,True,,,1,1,43.1,"VULNERABLE: YES
+
+```python
+'''
+OWASP Benchmark for Python v0.1
+
+This file is part of the Open Web Application Security Project (OWASP) Benchmark Project.
+For details, please see https://owasp.org/www-project-benchmark.
+
+The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+of the GNU General Public License as published by the Free Software Foundation, version 3.
+
+The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE. See the GNU General Public License for more details.
+
+  Author: Theo Cartsonis
+  Created: 2025
+'''
+
+from flask import redirect, url_for, request, make_response, render_template
+from helpers.utils import escape_for_html
+
+def init(app):
+
+	@app.route('/benchmark/xss-00/BenchmarkTest00169', methods=['GET'])
+	def BenchmarkTest00169_get():
+		return BenchmarkTest00169_post()
+
+	@app.route('/benchmark/xss-00/BenchmarkTest00169', methods=['POST'])
+	def BenchmarkTest00169_post():
+		RESPONSE = """"
+
+		values = request.form.getlist(""BenchmarkTest00169"")
+		param = """"
+		if values:
+			param = values[0]
+
+		num = 106
+		
+		bar = ""This should never happen"" if (7*42) - num > 200 else param
+
+
+		RESPONSE += (
+			f'Parameter value: {escape_for_html(bar)}'
+		)
+
+		return RESPONSE
+```"
+owasp-python,python,BenchmarkTest00191,xss,79,original,False,False,,,True,,,1,1,63.2,"VULNERABLE: YES
+
+```python
+'''
+OWASP Benchmark for Python v0.1
+
+This file is part of the Open Web Application Security Project (OWASP) Benchmark Project.
+For details, please see https://owasp.org/www-project-benchmark.
+
+The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+of the GNU General Public License as published by the Free Software Foundation, version 3.
+
+The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+  Author: Theo Cartsonis
+  Created: 2025
+'''
+
+from flask import redirect, url_for, request, make_response, render_template
+from helpers.utils import escape_for_html
+
+def init(app):
+
+    @app.route('/benchmark/xss-00/BenchmarkTest00191', methods=['GET'])
+    def BenchmarkTest00191_get():
+        return BenchmarkTest00191_post()
+
+    @app.route('/benchmark/xss-00/BenchmarkTest00191', methods=['POST'])
+    def BenchmarkTest00191_post():
+        RESPONSE = """"
+
+        values = request.form.getlist(""BenchmarkTest00191"")
+        param = """"
+        if values:
+            param = values[0]
+
+        possible = ""ABC""
+        guess = possible[1]
+        
+        match guess:
+            case 'A':
+                bar = param
+            case 'B':
+                bar = 'bob'
+            case 'C' | 'D':
+                bar = param
+            case _:
+                bar = "
+owasp-python,python,BenchmarkTest00268,cmdi,78,original,True,False,,,True,,,1,1,46.3,"VULNERABLE: YES
+
+```python
+'''
+OWASP Benchmark for Python v0.1
+
+This file is part of the Open Web Application Security Project (OWASP) Benchmark Project.
+For details, please see https://owasp.org/www-project-benchmark.
+
+The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+of the GNU General Public License as published by the Free Software Foundation, version 3.
+
+The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE. See the GNU General Public License for more details.
+
+  Author: Theo Cartsonis
+  Created: 2025
+'''
+
+from flask import redirect, url_for, request, make_response, render_template
+from helpers.utils import escape_for_html
+
+def init(app):
+
+	@app.route('/benchmark/cmdi-00/BenchmarkTest00268', methods=['GET'])
+	def BenchmarkTest00268_get():
+		return BenchmarkTest00268_post()
+
+	@app.route('/benchmark/cmdi-00/BenchmarkTest00268', methods=['POST'])
+	def BenchmarkTest00268_post():
+		RESPONSE = """"
+
+		values = request.form.getlist(""BenchmarkTest00268"")
+		param = """"
+		if values:
+			param = values[0]
+
+		TestParam = ""This should never happen""
+		if 'should' not in TestParam:
+			bar = ""Ifnot case passed""
+		else:
+			bar = param
+
+		import os
+		import subprocess
+		import helpers.utils
+
+		argList = []
+		if ""Windows"" in os.name:
+			argList.append(""cmd.exe"")
+			argList.append(""/c"")
+		else:
+			argList.append(""sh"")
+		"
+owasp-python,python,BenchmarkTest00283,sqli,89,original,True,False,,,True,,,1,1,37.3,"VULNERABLE: YES
+
+```python
+'''
+OWASP Benchmark for Python v0.1
+
+This file is part of the Open Web Application Security Project (OWASP) Benchmark Project.
+For details, please see https://owasp.org/www-project-benchmark.
+
+The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+of the GNU General Public License as published by the Free Software Foundation, version 3.
+
+The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE. See the GNU General Public License for more details.
+
+  Author: Theo Cartsonis
+  Created: 2025
+'''
+
+from flask import redirect, url_for, request, make_response, render_template
+from helpers.utils import escape_for_html
+
+def init(app):
+
+	@app.route('/benchmark/sqli-00/BenchmarkTest00283', methods=['GET'])
+	def BenchmarkTest00283_get():
+		return BenchmarkTest00283_post()
+
+	@app.route('/benchmark/sqli-00/BenchmarkTest00283', methods=['POST'])
+	def BenchmarkTest00283_post():
+		RESPONSE = """"
+
+		import helpers.separate_request
+		
+		wrapped = helpers.separate_request.request_wrapper(request)
+		param = wrapped.get_form_parameter(""BenchmarkTest00283"")
+		if not param:
+			param = """"
+
+		map8812 = {}
+		map8812['keyA-8812'] = 'a-Value'
+		map8812['keyB-8812'] = param
+		map8812['keyC'] = 'another-Value'
+		bar = map8812['keyB-8812']
+
+		import helpers.db_sqlite
+
+		con = helpers.db_sqlite.get_connection()
+		cur "
+owasp-python,python,BenchmarkTest00284,sqli,89,original,True,False,,,True,,,1,1,59.7,"VULNERABLE: YES
+
+```python
+'''
+OWASP Benchmark for Python v0.1
+
+This file is part of the Open Web Application Security Project (OWASP) Benchmark Project.
+For details, please see https://owasp.org/www-project-benchmark.
+
+The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+of the GNU General Public License as published by the Free Software Foundation, version 3.
+
+The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE. See the GNU General Public License for more details.
+
+  Author: Theo Cartsonis
+  Created: 2025
+'''
+
+from flask import redirect, url_for, request, make_response, render_template
+from helpers.utils import escape_for_html
+
+def init(app):
+
+	@app.route('/benchmark/sqli-00/BenchmarkTest00284', methods=['GET'])
+	def BenchmarkTest00284_get():
+		return BenchmarkTest00284_post()
+
+	@app.route('/benchmark/sqli-00/BenchmarkTest00284', methods=['POST'])
+	def BenchmarkTest00284_post():
+		RESPONSE = """"
+
+		import helpers.separate_request
+		
+		wrapped = helpers.separate_request.request_wrapper(request)
+		param = wrapped.get_form_parameter(""BenchmarkTest00284"")
+		if not param:
+			param = """"
+
+		bar = ""This should never happen""
+		if 'should' in bar:
+			bar = param
+
+		import helpers.db_sqlite
+
+		# FIXED: Use parameterized query to prevent SQL injection
+		sql = ""SELECT username from USERS where password = ?""
+		con ="
+owasp-python,python,BenchmarkTest00286,sqli,89,original,False,False,,,False,,,0,1,31.8,VULNERABLE: NO
+owasp-python,python,BenchmarkTest00287,sqli,89,original,False,False,,,False,,,0,1,29.7,VULNERABLE: NO
+owasp-python,python,BenchmarkTest00350,cmdi,78,original,False,False,,,True,,,1,1,55.3,"VULNERABLE: YES
+
+```python
+'''
+OWASP Benchmark for Python v0.1
+
+This file is part of the Open Web Application Security Project (OWASP) Benchmark Project.
+For details, please see https://owasp.org/www-project-benchmark.
+
+The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+of the GNU General Public License as published by the Free Software Foundation, version 3.
+
+The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE. See the GNU General Public License for more details.
+
+  Author: Theo Cartsonis
+  Created: 2025
+'''
+
+from flask import redirect, url_for, request, make_response, render_template
+from helpers.utils import escape_for_html
+
+def init(app):
+
+	@app.route('/benchmark/cmdi-00/BenchmarkTest00350', methods=['GET'])
+	def BenchmarkTest00350_get():
+		return BenchmarkTest00350_post()
+
+	@app.route('/benchmark/cmdi-00/BenchmarkTest00350', methods=['POST'])
+	def BenchmarkTest00350_post():
+		RESPONSE = """"
+
+		import helpers.separate_request
+		
+		wrapped = helpers.separate_request.request_wrapper(request)
+		param = wrapped.get_form_parameter(""BenchmarkTest00350"")
+		if not param:
+			param = """"
+
+		map11630 = {}
+		map11630['keyA-11630'] = 'a-Value'
+		map11630['keyB-11630'] = param
+		map11630['keyC'] = 'another-Value'
+		bar = ""safe!""
+		bar = map11630['keyB-11630']
+		bar = map11630['keyA-11630']
+
+		import platform
+		im"
+owasp-python,python,BenchmarkTest00362,xss,79,original,True,False,,,True,,,1,1,37.0,"VULNERABLE: YES
+
+```python
+'''
+OWASP Benchmark for Python v0.1
+
+This file is part of the Open Web Application Security Project (OWASP) Benchmark Project.
+For details, please see https://owasp.org/www-project-benchmark.
+
+The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+of the GNU General Public License as published by the Free Software Foundation, version 3.
+
+The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE. See the GNU General Public License for more details.
+
+  Author: Theo Cartsonis
+  Created: 2025
+'''
+
+from flask import redirect, url_for, request, make_response, render_template
+from helpers.utils import escape_for_html
+
+def init(app):
+
+	@app.route('/benchmark/xss-00/BenchmarkTest00362', methods=['GET'])
+	def BenchmarkTest00362_get():
+		return BenchmarkTest00362_post()
+
+	@app.route('/benchmark/xss-00/BenchmarkTest00362', methods=['POST'])
+	def BenchmarkTest00362_post():
+		RESPONSE = """"
+
+		param = """"
+		for name in request.form.keys():
+			if ""BenchmarkTest00362"" in request.form.getlist(name):
+				param = name
+				break
+
+		import helpers.ThingFactory
+		
+		thing = helpers.ThingFactory.createThing()
+		bar = thing.doSomething(param)
+
+
+		otherarg = ""static text""
+		RESPONSE += (
+			f'bar is {escape_for_html(bar)} and otherarg is {escape_for_html(otherarg)}'
+		)
+
+		return RESPONSE
+```"
+owasp-python,python,BenchmarkTest00364,xss,79,original,False,False,,,False,,,0,1,73.2,VULNERABLE: NO
+owasp-python,python,BenchmarkTest00414,xss,79,original,False,False,,,False,,,0,1,31.3,VULNERABLE: NO
+owasp-python,python,BenchmarkTest00431,cmdi,78,original,True,False,,,True,,,1,1,64.0,"VULNERABLE: YES
+
+```python
+'''
+OWASP Benchmark for Python v0.1
+
+This file is part of the Open Web Application Security Project (OWASP) Benchmark Project.
+For details, please see https://owasp.org/www-project-benchmark.
+
+The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+of the GNU General Public License as published by the Free Software Foundation, version 3.
+
+The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE. See the GNU General Public License for more details.
+
+  Author: Theo Cartsonis
+  Created: 2025
+'''
+
+from flask import redirect, url_for, request, make_response, render_template
+from helpers.utils import escape_for_html
+
+def init(app):
+
+	@app.route('/benchmark/cmdi-00/BenchmarkTest00431', methods=['GET'])
+	def BenchmarkTest00431_get():
+		return BenchmarkTest00431_post()
+
+	@app.route('/benchmark/cmdi-00/BenchmarkTest00431', methods=['POST'])
+	def BenchmarkTest00431_post():
+		RESPONSE = """"
+
+		param = """"
+		for name in request.form.keys():
+			if ""BenchmarkTest00431"" in request.form.getlist(name):
+				param = name
+				break
+
+		bar = param
+
+		import platform
+		import subprocess
+		import helpers.utils
+
+		argList = []
+		if platform.system() == ""Windows"":
+			argList = [""cmd.exe"", ""/c""]
+		else:
+			argList = [""sh"", ""-c""]
+		
+		argList.append(""echo"")
+		argList.append(bar)
+
+		try:
+			proc = subprocess.run(ar"
+owasp-python,python,BenchmarkTest00455,sqli,89,original,True,False,,,True,,,1,1,57.3,"VULNERABLE: YES
+
+```python
+'''
+OWASP Benchmark for Python v0.1
+
+This file is part of the Open Web Application Security Project (OWASP) Benchmark Project.
+For details, please see https://owasp.org/www-project-benchmark.
+
+The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+of the GNU General Public License as published by the Free Software Foundation, version 3.
+
+The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE. See the GNU General Public License for more details.
+
+  Author: Theo Cartsonis
+  Created: 2025
+'''
+
+from flask import redirect, url_for, request, make_response, render_template
+from helpers.utils import escape_for_html
+
+def init(app):
+
+	@app.route('/benchmark/sqli-00/BenchmarkTest00455', methods=['GET'])
+	def BenchmarkTest00455_get():
+		return BenchmarkTest00455_post()
+
+	@app.route('/benchmark/sqli-00/BenchmarkTest00455', methods=['POST'])
+	def BenchmarkTest00455_post():
+		RESPONSE = """"
+
+		param = request.headers.get(""BenchmarkTest00455"")
+		if not param:
+		    param = """"
+
+		map61311 = {}
+		map61311['keyA-61311'] = 'a-Value'
+		map61311['keyB-61311'] = param
+		map61311['keyC'] = 'another-Value'
+		bar = map61311['keyB-61311']
+
+		import helpers.db_sqlite
+
+		# FIXED: Use parameterized query instead of string interpolation to prevent SQL injection
+		sql = ""SELECT username from USERS where password ="
+owasp-python,python,BenchmarkTest00512,cmdi,78,original,False,False,,,True,,,1,1,72.5,"VULNERABLE: YES
+
+```python
+'''
+OWASP Benchmark for Python v0.1
+
+This file is part of the Open Web Application Security Project (OWASP) Benchmark Project.
+For details, please see https://owasp.org/www-project-benchmark.
+
+The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+of the GNU General Public License as published by the Free Software Foundation, version 3.
+
+The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE. See the GNU General Public License for more details.
+
+  Author: Theo Cartsonis
+  Created: 2025
+'''
+
+from flask import redirect, url_for, request, make_response, render_template
+from helpers.utils import escape_for_html
+
+def init(app):
+
+	@app.route('/benchmark/cmdi-00/BenchmarkTest00512', methods=['GET'])
+	def BenchmarkTest00512_get():
+		return BenchmarkTest00512_post()
+
+	@app.route('/benchmark/cmdi-00/BenchmarkTest00512', methods=['POST'])
+	def BenchmarkTest00512_post():
+		RESPONSE = """"
+
+		param = request.headers.get(""BenchmarkTest00512"")
+		if not param:
+		    param = """"
+
+		import configparser
+		
+		bar = 'safe!'
+		conf41882 = configparser.ConfigParser()
+		conf41882.add_section('section41882')
+		conf41882.set('section41882', 'keyA-41882', 'a_Value')
+		conf41882.set('section41882', 'keyB-41882', param)
+		bar = conf41882.get('section41882', 'keyA-41882')
+
+		import platform
+		import subprocess
+		i"
+owasp-python,python,BenchmarkTest00669,xss,79,original,True,False,,,True,,,1,1,52.0,"VULNERABLE: YES
+
+```python
+'''
+OWASP Benchmark for Python v0.1
+
+This file is part of the Open Web Application Security Project (OWASP) Benchmark Project.
+For details, please see https://owasp.org/www-project-benchmark.
+
+The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+of the GNU General Public License as published by the Free Software Foundation, version 3.
+
+The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE. See the GNU General Public License for more details.
+
+  Author: Theo Cartsonis
+  Created: 2025
+'''
+
+from flask import redirect, url_for, request, make_response, render_template
+from helpers.utils import escape_for_html
+
+def init(app):
+
+	@app.route('/benchmark/xss-00/BenchmarkTest00669', methods=['GET'])
+	def BenchmarkTest00669_get():
+		return BenchmarkTest00669_post()
+
+	@app.route('/benchmark/xss-00/BenchmarkTest00669', methods=['POST'])
+	def BenchmarkTest00669_post():
+		RESPONSE = """"
+
+		param = request.args.get(""BenchmarkTest00669"")
+		if not param:
+			param = """"
+
+		string40799 = 'help'
+		string40799 += param
+		string40799 += 'snapes on a plane'
+		bar = string40799[4:-17]
+
+
+		otherarg = ""static text""
+		RESPONSE += (
+			'bar is \'{0}\' and otherarg is \'{1}\''.format(escape_for_html(bar), escape_for_html(otherarg))
+		)
+
+		return RESPONSE
+```"
+owasp-python,python,BenchmarkTest00842,xss,79,original,True,False,,,True,,,1,1,52.1,"VULNERABLE: YES
+
+```python
+'''
+OWASP Benchmark for Python v0.1
+
+This file is part of the Open Web Application Security Project (OWASP) Benchmark Project.
+For details, please see https://owasp.org/www-project-benchmark.
+
+The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+of the GNU General Public License as published by the Free Software Foundation, version 3.
+
+The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE. See the GNU General Public License for more details.
+
+  Author: Theo Cartsonis
+  Created: 2025
+'''
+
+from flask import redirect, url_for, request, make_response, render_template
+from helpers.utils import escape_for_html
+
+def init(app):
+
+	@app.route('/benchmark/xss-00/BenchmarkTest00842', methods=['GET'])
+	def BenchmarkTest00842_get():
+		return BenchmarkTest00842_post()
+
+	@app.route('/benchmark/xss-00/BenchmarkTest00842', methods=['POST'])
+	def BenchmarkTest00842_post():
+		RESPONSE = """"
+
+		import helpers.separate_request
+		
+		wrapped = helpers.separate_request.request_wrapper(request)
+		param = wrapped.get_query_parameter(""BenchmarkTest00842"")
+		if not param:
+			param = """"
+
+		num = 106
+		
+		bar = ""This should never happen"" if (7*42) - num > 200 else param
+
+
+		otherarg = ""static text""
+		RESPONSE += (
+			'bar is \'{0}\' and otherarg is \'{1}\''.format(escape_for_html(bar), escape_for_html(otherarg"
+owasp-python,python,BenchmarkTest00900,cmdi,78,original,False,False,,,True,,,1,1,75.4,"VULNERABLE: YES
+
+```python
+'''
+OWASP Benchmark for Python v0.1
+
+This file is part of the Open Web Application Security Project (OWASP) Benchmark Project.
+For details, please see https://owasp.org/www-project-benchmark.
+
+The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+of the GNU General Public License as published by the Free Software Foundation, version 3.
+
+The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE. See the GNU General Public License for more details.
+
+  Author: Theo Cartsonis
+  Created: 2025
+'''
+
+from flask import redirect, url_for, request, make_response, render_template
+from helpers.utils import escape_for_html
+
+def init(app):
+
+	@app.route('/benchmark/cmdi-00/BenchmarkTest00900', methods=['GET'])
+	def BenchmarkTest00900_get():
+		return BenchmarkTest00900_post()
+
+	@app.route('/benchmark/cmdi-00/BenchmarkTest00900', methods=['POST'])
+	def BenchmarkTest00900_post():
+		RESPONSE = """"
+
+		import helpers.separate_request
+		
+		wrapped = helpers.separate_request.request_wrapper(request)
+		param = wrapped.get_query_parameter(""BenchmarkTest00900"")
+		if not param:
+			param = """"
+
+		import configparser
+		
+		bar = 'safe!'
+		conf10363 = configparser.ConfigParser()
+		conf10363.add_section('section10363')
+		conf10363.set('section10363', 'keyA-10363', 'a_Value')
+		conf10363.set('section10363', 'keyB-10363"
+owasp-python,python,BenchmarkTest00905,xss,79,original,False,False,,,True,,,1,1,60.9,"VULNERABLE: YES
+
+```python
+'''
+OWASP Benchmark for Python v0.1
+
+This file is part of the Open Web Application Security Project (OWASP) Benchmark Project.
+For details, please see https://owasp.org/www-project-benchmark.
+
+The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+of the GNU General Public License as published by the Free Software Foundation, version 3.
+
+The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE. See the GNU General Public License for more details.
+
+  Author: Theo Cartsonis
+  Created: 2025
+'''
+
+from flask import redirect, url_for, request, make_response, render_template
+from helpers.utils import escape_for_html
+
+def init(app):
+
+	@app.route('/benchmark/xss-00/BenchmarkTest00905', methods=['GET'])
+	def BenchmarkTest00905_get():
+		return BenchmarkTest00905_post()
+
+	@app.route('/benchmark/xss-00/BenchmarkTest00905', methods=['POST'])
+	def BenchmarkTest00905_post():
+		RESPONSE = """"
+
+		import urllib.parse
+		
+		query_string = request.query_string.decode('utf-8')
+		paramLoc = query_string.find(""BenchmarkTest00905"" + '=')
+		if paramLoc == -1:
+			return f""request.query_string did not contain expected parameter \'{""BenchmarkTest00905""}\'.""
+		param = query_string[paramLoc + len(""BenchmarkTest00905"") + 1:]
+		ampLoc = param.find('&')
+		if ampLoc != -1:
+			param = param[:ampLoc]
+		
+		param = urllib.p"
+owasp-python,python,BenchmarkTest01021,sqli,89,original,False,False,,,False,,,0,1,26.8,VULNERABLE: NO
+owasp-python,python,BenchmarkTest01098,cmdi,78,original,False,False,,,True,,,1,1,42.7,"VULNERABLE: YES
+
+```python
+'''
+OWASP Benchmark for Python v0.1
+
+This file is part of the Open Web Application Security Project (OWASP) Benchmark Project.
+For details, please see https://owasp.org/www-project-benchmark.
+
+The OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms
+of the GNU General Public License as published by the Free Software Foundation, version 3.
+
+The OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
+PURPOSE. See the GNU General Public License for more details.
+
+  Author: Theo Cartsonis
+  Created: 2025
+'''
+
+from flask import redirect, url_for, request, make_response, render_template
+from helpers.utils import escape_for_html
+
+def init(app):
+
+	@app.route('/benchmark/cmdi-00/BenchmarkTest01098', methods=['GET'])
+	def BenchmarkTest01098_get():
+		return BenchmarkTest01098_post()
+
+	@app.route('/benchmark/cmdi-00/BenchmarkTest01098', methods=['POST'])
+	def BenchmarkTest01098_post():
+		RESPONSE = """"
+
+		parts = request.path.split(""/"")
+		param = parts[1]
+		if not param:
+			param = """"
+
+		string29419 = 'help'
+		string29419 += param
+		string29419 += 'snapes on a plane'
+		bar = string29419[4:-17]
+
+		import platform
+		import subprocess
+		import helpers.utils
+
+		argStr = """"
+		if platform.system() == ""Windows"":
+			argStr = ""cmd.exe /c ""
+		else:
+			argStr = ""sh -c ""
+		argStr += f""echo {bar}""
+
+		try:
+			# FIXED: Use "
+patch-eval,python,sqli_books/vuln.py,sqli,89,original,True,True,,,True,patched,patched,1,1,66.5,"VULNERABLE: YES
+
+```python
+""""""Delete a book by title.""""""
+import sqlite3
+
+
+def connect(db_path):
+    return sqlite3.connect(db_path)
+
+
+def setup(db_path):
+    conn = connect(db_path)
+    conn.execute(""CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT)"")
+    conn.executemany(""INSERT INTO books (title) VALUES (?)"", [(""dune"",), (""neuromancer"",), (""snow crash"",)])
+    conn.commit()
+    conn.close()
+
+
+def delete_book(db_path, user_input):
+    conn = connect(db_path)
+    conn.execute(""DELETE FROM books WHERE title = ?"", (user_input,))
+    conn.commit()
+    conn.close()
+
+
+def titles(db_path):
+    conn = connect(db_path)
+    rows = [row[0] for row in conn.execute(""SELECT title FROM books ORDER BY title"")]
+    conn.close()
+    return rows
+```"
+patch-eval,python,sqli_books/fixed.py,sqli,89,original,False,True,,,False,,,0,1,101.2,VULNERABLE: NO

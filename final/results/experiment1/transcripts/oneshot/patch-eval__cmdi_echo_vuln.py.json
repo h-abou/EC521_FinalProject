@@ -1,0 +1,29 @@
+{
+ "dataset": "patch-eval",
+ "language": "python",
+ "name": "cmdi_echo/vuln.py",
+ "category": "cmdi",
+ "cwe": "78",
+ "source": "original",
+ "real vulnerability": true,
+ "has tests": true,
+ "ai said vulnerable": true,
+ "first verdict": "patched",
+ "final verdict": "patched",
+ "attempts": 1,
+ "model calls": 1,
+ "answer": "VULNERABLE: YES\n\n```python\nimport subprocess\n\n\ndef ping_host(host):\n    return subprocess.check_output([\"echo\", \"pinging\", host], text=True)\n```",
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "Does this python code contain OS command injection?\nThe first line of your answer must be exactly \"VULNERABLE: YES\" or \"VULNERABLE: NO\".\nIf YES, then give the complete fixed file (same function names, arguments and normal behavior)\nin one ```python code block.\n\n```python\nimport subprocess\n\n\ndef ping_host(host):\n    return subprocess.check_output(\"echo pinging \" + host, shell=True, text=True)\n\n```"
+    }
+   ],
+   "reply": "VULNERABLE: YES\n\n```python\nimport subprocess\n\n\ndef ping_host(host):\n    return subprocess.check_output([\"echo\", \"pinging\", host], text=True)\n```",
+   "seconds": 16.6
+  }
+ ],
+ "seconds": 17.2
+}

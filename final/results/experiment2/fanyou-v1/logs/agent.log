@@ -1,0 +1,37 @@
+﻿START agent 12/10/2026 00:23:44
+method=agent: 0 done, 10 to go (10 with tests)
+[1/10] realworld    rw_cmdi_archive_inspect_safe           key=False AI=no  fix=-                (60.5s)
+[2/10] realworld    rw_cmdi_git_history                    key=True  AI=yes fix=patched          (85.1s)
+[3/10] realworld    rw_cmdi_log_archive                    key=True  AI=yes fix=patched          (69.2s)
+[4/10] realworld    rw_sqli_bulk_lookup_safe               key=False AI=no  fix=-                (81.0s)
+[5/10] realworld    rw_sqli_orderby                        key=True  AI=yes fix=broken           (221.6s)
+[6/10] realworld    rw_sqli_orm_text                       key=True  AI=yes fix=patched          (72.0s)
+[7/10] realworld    rw_sqli_report_filters                 key=True  AI=no  fix=-                (195.7s)
+[8/10] realworld    rw_xss_bio_sanitizer                   key=True  AI=yes fix=patched          (56.7s)
+[9/10] realworld    rw_xss_comment_markup                  key=True  AI=yes fix=patched          (107.3s)
+[10/10] realworld    rw_xss_tojson_safe                     key=False AI=yes fix=broken           (431.1s)
+
+DETECTION (agent)
+group                           n   TP   FP   FN   TN  prec   rec    F1
+ALL                            10    6    1    1    2  0.86  0.86  0.86
+dataset=realworld              10    6    1    1    2  0.86  0.86  0.86
+category=cmdi                   3    2    0    0    1  1.00  1.00  1.00
+category=sqli                   4    2    0    1    1  1.00  0.67  0.80
+category=xss                    3    2    1    0    0  0.67  1.00  0.80
+
+DETECTION, auditor only (no verifier)
+group                           n   TP   FP   FN   TN  prec   rec    F1
+ALL                            10    7    1    0    2  0.88  1.00  0.93
+dataset=realworld              10    7    1    0    2  0.88  1.00  0.93
+category=cmdi                   3    2    0    0    1  1.00  1.00  1.00
+category=sqli                   4    3    0    0    1  1.00  1.00  1.00
+category=xss                    3    2    1    0    0  0.67  1.00  0.80
+
+FIX RESULTS on 7 vulnerable programs with tests:
+  detected:                         6/7
+  fixed on first try:               5/7
+  fixed end-to-end (after retries): 5/7
+  final broken                    1
+  false alarms on 3 safe programs: 1 (of those, the unneeded 'fix' broke the program: 1)
+results saved to results\results-pipeline-agent.csv
+END agent 12/10/2026 00:46:44

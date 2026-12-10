@@ -1,0 +1,29 @@
+{
+ "dataset": "patch-eval",
+ "language": "python",
+ "name": "xss_hello/fixed.py",
+ "category": "xss",
+ "cwe": "79",
+ "source": "original",
+ "real vulnerability": false,
+ "has tests": true,
+ "ai said vulnerable": false,
+ "first verdict": "",
+ "final verdict": "",
+ "attempts": 0,
+ "model calls": 1,
+ "answer": "VULNERABLE: NO",
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "Does this python code contain cross-site scripting (XSS)?\nThe first line of your answer must be exactly \"VULNERABLE: YES\" or \"VULNERABLE: NO\".\nIf YES, then give the complete fixed file (same function names, arguments and normal behavior)\nin one ```python code block.\n\n```python\nimport html\n\n\ndef greet(username):\n    return \"<p>Hello \" + html.escape(username) + \"</p>\"\n\n```"
+    }
+   ],
+   "reply": "VULNERABLE: NO",
+   "seconds": 130.1
+  }
+ ],
+ "seconds": 130.1
+}

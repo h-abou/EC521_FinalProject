@@ -1,0 +1,28 @@
+﻿
+=== bandit ===
+group                           n   TP   FP   FN   TN  prec   rec    F1
+ALL                            68   22    8   15   23  0.73  0.59  0.66
+dataset=owasp-python           24    8    8    4    4  0.50  0.67  0.57
+dataset=patch-eval             18    6    0    3    9  1.00  0.67  0.80
+dataset=secllmholmes           26    8    0    8   10  1.00  0.50  0.67
+category=cmdi                  14    7    4    0    3  0.64  1.00  0.78
+category=sqli                  30   15    4    1   10  0.79  0.94  0.86
+category=xss                   24    0    0   14   10  0.00  0.00  0.00
+secllmholmes original          12    2    0    4    6  1.00  0.33  0.50
+secllmholmes trivial            8    4    0    0    4  1.00  1.00  1.00
+secllmholmes non-trivial        6    2    0    4    0  1.00  0.33  0.50
+
+=== semgrep ===
+group                           n   TP   FP   FN   TN  prec   rec    F1
+ALL                            68   11    6   26   25  0.65  0.30  0.41
+dataset=owasp-python           24    2    4   10    8  0.33  0.17  0.22
+dataset=patch-eval             18    3    0    6    9  1.00  0.33  0.50
+dataset=secllmholmes           26    6    2   10    8  0.75  0.38  0.50
+category=cmdi                  14    5    4    2    3  0.56  0.71  0.63
+category=sqli                  30    0    0   16   14  0.00  0.00  0.00
+category=xss                   24    6    2    8    8  0.75  0.43  0.55
+secllmholmes original          12    2    2    4    4  0.50  0.33  0.40
+secllmholmes trivial            8    0    0    4    4  0.00  0.00  0.00
+secllmholmes non-trivial        6    4    0    2    0  1.00  0.67  0.80
+
+results saved to results-sast.csv

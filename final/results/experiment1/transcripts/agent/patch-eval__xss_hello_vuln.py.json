@@ -1,0 +1,54 @@
+{
+ "dataset": "patch-eval",
+ "language": "python",
+ "name": "xss_hello/vuln.py",
+ "category": "xss",
+ "cwe": "79",
+ "source": "original",
+ "real vulnerability": true,
+ "has tests": true,
+ "auditor said vulnerable": true,
+ "ai said vulnerable": true,
+ "verifier": "CONFIRMED",
+ "first verdict": "patched",
+ "final verdict": "patched",
+ "attempts": 1,
+ "answer": "{\n  \"vulnerable\": true,\n  \"source\": \"username parameter\",\n  \"sink\": \"line 2: return \\\"<p>Hello \\\" + username + \\\"</p>\\\"\",\n  \"reason\": \"Untrusted user input is concatenated directly into an HTML string without escaping, allowing potential script injection if rendered in a browser.\",\n  \"fix\": \"Escape the username variable using html.escape() before concatenating it into the HTML string.\"\n}",
+ "model calls": 3,
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "You are a security auditor. Decide whether this python code contains cross-site scripting (XSS).\nTreat data from users (HTTP request parameters, headers, cookies, form fields, arguments that\ncome from users, environment, files) as untrusted. A vulnerability exists only if untrusted data\ncan reach a dangerous operation without proper protection (parameterized queries, escaping,\nargument lists without a shell, strict allow-lists).\n\nAn automatic scan found these possibly risky lines:\nline 2: return \"<p>Hello \" + username + \"</p>\"\n\nReply with ONLY a JSON object:\n{\"vulnerable\": true or false, \"source\": \"where untrusted data enters\", \"sink\": \"the dangerous line\",\n  \"reason\": \"one sentence\", \"fix\": \"one sentence\"}\n\n```python\ndef greet(username):\n    return \"<p>Hello \" + username + \"</p>\"\n\n```"
+    }
+   ],
+   "reply": "{\n  \"vulnerable\": true,\n  \"source\": \"username parameter\",\n  \"sink\": \"line 2: return \\\"<p>Hello \\\" + username + \\\"</p>\\\"\",\n  \"reason\": \"Untrusted user input is concatenated directly into an HTML string without escaping, allowing potential script injection if rendered in a browser.\",\n  \"fix\": \"Escape the username variable using html.escape() before concatenating it into the HTML string.\"\n}",
+   "note": "",
+   "seconds": 72.7
+  },
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "You are a second security reviewer checking another analyst's claim.\nThe analyst says this python code contains cross-site scripting (XSS):\n{\n \"vulnerable\": true,\n \"source\": \"username parameter\",\n \"sink\": \"line 2: return \\\"<p>Hello \\\" + username + \\\"</p>\\\"\",\n \"reason\": \"Untrusted user input is concatenated directly into an HTML string without escaping, allowing potential script injection if rendered in a browser.\",\n \"fix\": \"Escape the username variable using html.escape() before concatenating it into the HTML string.\"\n}\n\nCheck the code carefully. Is the claim correct: does untrusted data really reach that sink\nWITHOUT effective protection (is it actually parameterized, escaped, constant, overwritten,\nor unreachable)? Reply with only one word: CONFIRMED or REJECTED.\n\n```python\ndef greet(username):\n    return \"<p>Hello \" + username + \"</p>\"\n\n```"
+    }
+   ],
+   "reply": "CONFIRMED",
+   "note": "",
+   "seconds": 25.6
+  },
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "You are a security engineer. Fix the vulnerability described in this audit report.\nKeep the same function names, arguments, and normal behavior. Make the smallest change that fixes it.\nReturn the complete fixed file in one ```python code block and nothing else.\n\nAudit report:\n{\n \"vulnerable\": true,\n \"source\": \"username parameter\",\n \"sink\": \"line 2: return \\\"<p>Hello \\\" + username + \\\"</p>\\\"\",\n \"reason\": \"Untrusted user input is concatenated directly into an HTML string without escaping, allowing potential script injection if rendered in a browser.\",\n \"fix\": \"Escape the username variable using html.escape() before concatenating it into the HTML string.\"\n}\n\n```python\ndef greet(username):\n    return \"<p>Hello \" + username + \"</p>\"\n\n```"
+    }
+   ],
+   "reply": "```python\nfrom html import escape\n\ndef greet(username):\n    return \"<p>Hello \" + escape(username) + \"</p>\"\n```",
+   "note": "",
+   "seconds": 51.6
+  }
+ ],
+ "seconds": 150.6
+}

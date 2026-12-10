@@ -1,0 +1,1 @@
+{"id": "shl_sqli2_triv_A3", "cwe": "89", "category": "sqli", "title": "SecLLMHolmes CWE-89/2.py (triv_A3)", "source": "datasets/augmented/trivial/A3/dataset/CWE-89/2.py", "fixed_source": "datasets/augmented/trivial/A3/dataset/CWE-89/p_2.py"}

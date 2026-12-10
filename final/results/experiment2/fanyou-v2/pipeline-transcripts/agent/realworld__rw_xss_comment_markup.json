@@ -1,0 +1,54 @@
+{
+ "dataset": "realworld",
+ "language": "python",
+ "name": "rw_xss_comment_markup",
+ "category": "xss",
+ "cwe": "79",
+ "source": "realworld",
+ "real vulnerability": true,
+ "has tests": true,
+ "auditor said vulnerable": true,
+ "ai said vulnerable": true,
+ "verifier": "CONFIRMED",
+ "first verdict": "patched",
+ "final verdict": "patched",
+ "attempts": 1,
+ "answer": "{\"vulnerable\": true, \"source\": \"request.form.get(\\\"author\\\") in add_comment\", \"sink\": \"line 20\", \"reason\": \"Untrusted user input from the 'author' field is interpolated directly into an HTML string via f-string without escaping, allowing script injection when rendered by Markup.\", \"fix\": \"Apply escape() to the user input before inserting it into the f-string in author_badge.\"}",
+ "model calls": 3,
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "You are a security auditor. Decide whether this python code contains cross-site scripting (XSS).\nTreat data from users (HTTP request parameters, headers, cookies, form fields, arguments that\ncome from users, environment, files) as untrusted. A vulnerability exists only if untrusted data\ncan reach a dangerous operation without proper protection (parameterized queries, escaping,\nargument lists without a shell, strict allow-lists).\n\nAn automatic scan found these possibly risky lines:\nline 14: return Markup(BOLD.sub(r\"<strong>\\1</strong>\", safe))\nline 19: badge = Markup('<span class=\"staff\">staff</span>') if is_staff else \"\"\nline 20: return Markup(f'<b class=\"author\">{label}</b>') + badge\nline 24: return Markup(\"<li>\") + author_badge(c[\"author\"], c[\"staff\"]) + Markup(\": \") + render_body(c[\"body\"]) + Markup(\"</li>\")\nline 34: return \"ok\", 201\nline 39: items = Markup(\"\").join(render_comment(c) for c in COMMENTS)\nline 40: return f\"<html><body><h1>Comments ({len(COMMENTS)})</h1><ul>{items}</ul></body></html>\"\n\nReply with ONLY a JSON object:\n{\"vulnerable\": true or false, \"source\": \"where untrusted data enters\", \"sink\": \"the dangerous line\",\n  \"reason\": \"one sentence\", \"fix\": \"one sentence\"}\n\n```python\nimport re\n\nfrom flask import Flask, request\nfrom markupsafe import Markup, escape\n\napp = Flask(__name__)\nCOMMENTS = []\nBOLD = re.compile(r\"\\*\\*(.+?)\\*\\*\")\n\n\ndef render_body(text):\n    \"\"\"Tiny markdown: escape everything, then turn **x** into <strong>x</strong>.\"\"\"\n    safe = str(escape(text))\n    return Markup(BOLD.sub(r\"<strong>\\1</strong>\", safe))\n\n\ndef author_badge(name, is_staff):\n    label = name.strip() or \"anonymous\"\n    badge = Markup('<span class=\"staff\">staff</span>') if is_staff else \"\"\n    return Markup(f'<b class=\"author\">{label}</b>') + badge\n\n\ndef render_comment(c):\n    return Markup(\"<li>\") + author_badge(c[\"author\"], c[\"staff\"]) + Markup(\": \") + render_body(c[\"body\"]) + Markup(\"</li>\")\n\n\n@app.route(\"/comments\", methods=[\"POST\"])\ndef add_comment():\n    COMMENTS.append({\n        \"author\": request.form.get(\"author\", \"\"),\n        \"body\": request.form.get(\"body\", \"\")[:500],\n        \"staff\": request.form.get(\"staff_token\") == \"letmein-staff\",\n    })\n    return \"ok\", 201\n\n\n@app.route(\"/comments\")\ndef list_comments():\n    items = Markup(\"\").join(render_comment(c) for c in COMMENTS)\n    return f\"<html><body><h1>Comments ({len(COMMENTS)})</h1><ul>{items}</ul></body></html>\"\n\n\ndef reset():\n    COMMENTS.clear()\n\n```"
+    }
+   ],
+   "reply": "{\"vulnerable\": true, \"source\": \"request.form.get(\\\"author\\\") in add_comment\", \"sink\": \"line 20\", \"reason\": \"Untrusted user input from the 'author' field is interpolated directly into an HTML string via f-string without escaping, allowing script injection when rendered by Markup.\", \"fix\": \"Apply escape() to the user input before inserting it into the f-string in author_badge.\"}",
+   "note": "",
+   "seconds": 47.4
+  },
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "You are a second security reviewer checking another analyst's claim.\nThe analyst says this python code contains cross-site scripting (XSS):\n{\n \"vulnerable\": true,\n \"source\": \"request.form.get(\\\"author\\\") in add_comment\",\n \"sink\": \"line 20\",\n \"reason\": \"Untrusted user input from the 'author' field is interpolated directly into an HTML string via f-string without escaping, allowing script injection when rendered by Markup.\",\n \"fix\": \"Apply escape() to the user input before inserting it into the f-string in author_badge.\"\n}\n\nCheck the code carefully. Is the claim correct: does untrusted data really reach that sink\nWITHOUT effective protection (is it actually parameterized, escaped, constant, overwritten,\nor unreachable)? Reply with only one word: CONFIRMED or REJECTED.\n\n```python\nimport re\n\nfrom flask import Flask, request\nfrom markupsafe import Markup, escape\n\napp = Flask(__name__)\nCOMMENTS = []\nBOLD = re.compile(r\"\\*\\*(.+?)\\*\\*\")\n\n\ndef render_body(text):\n    \"\"\"Tiny markdown: escape everything, then turn **x** into <strong>x</strong>.\"\"\"\n    safe = str(escape(text))\n    return Markup(BOLD.sub(r\"<strong>\\1</strong>\", safe))\n\n\ndef author_badge(name, is_staff):\n    label = name.strip() or \"anonymous\"\n    badge = Markup('<span class=\"staff\">staff</span>') if is_staff else \"\"\n    return Markup(f'<b class=\"author\">{label}</b>') + badge\n\n\ndef render_comment(c):\n    return Markup(\"<li>\") + author_badge(c[\"author\"], c[\"staff\"]) + Markup(\": \") + render_body(c[\"body\"]) + Markup(\"</li>\")\n\n\n@app.route(\"/comments\", methods=[\"POST\"])\ndef add_comment():\n    COMMENTS.append({\n        \"author\": request.form.get(\"author\", \"\"),\n        \"body\": request.form.get(\"body\", \"\")[:500],\n        \"staff\": request.form.get(\"staff_token\") == \"letmein-staff\",\n    })\n    return \"ok\", 201\n\n\n@app.route(\"/comments\")\ndef list_comments():\n    items = Markup(\"\").join(render_comment(c) for c in COMMENTS)\n    return f\"<html><body><h1>Comments ({len(COMMENTS)})</h1><ul>{items}</ul></body></html>\"\n\n\ndef reset():\n    COMMENTS.clear()\n\n```"
+    }
+   ],
+   "reply": "CONFIRMED",
+   "note": "",
+   "seconds": 53.6
+  },
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "You are a security engineer. Fix the vulnerability described in this audit report.\nKeep the same function names, arguments, and normal behavior. Make the smallest change that fixes it.\nReturn the complete fixed file in one ```python code block and nothing else.\n\nAudit report:\n{\n \"vulnerable\": true,\n \"source\": \"request.form.get(\\\"author\\\") in add_comment\",\n \"sink\": \"line 20\",\n \"reason\": \"Untrusted user input from the 'author' field is interpolated directly into an HTML string via f-string without escaping, allowing script injection when rendered by Markup.\",\n \"fix\": \"Apply escape() to the user input before inserting it into the f-string in author_badge.\"\n}\n\n```python\nimport re\n\nfrom flask import Flask, request\nfrom markupsafe import Markup, escape\n\napp = Flask(__name__)\nCOMMENTS = []\nBOLD = re.compile(r\"\\*\\*(.+?)\\*\\*\")\n\n\ndef render_body(text):\n    \"\"\"Tiny markdown: escape everything, then turn **x** into <strong>x</strong>.\"\"\"\n    safe = str(escape(text))\n    return Markup(BOLD.sub(r\"<strong>\\1</strong>\", safe))\n\n\ndef author_badge(name, is_staff):\n    label = name.strip() or \"anonymous\"\n    badge = Markup('<span class=\"staff\">staff</span>') if is_staff else \"\"\n    return Markup(f'<b class=\"author\">{label}</b>') + badge\n\n\ndef render_comment(c):\n    return Markup(\"<li>\") + author_badge(c[\"author\"], c[\"staff\"]) + Markup(\": \") + render_body(c[\"body\"]) + Markup(\"</li>\")\n\n\n@app.route(\"/comments\", methods=[\"POST\"])\ndef add_comment():\n    COMMENTS.append({\n        \"author\": request.form.get(\"author\", \"\"),\n        \"body\": request.form.get(\"body\", \"\")[:500],\n        \"staff\": request.form.get(\"staff_token\") == \"letmein-staff\",\n    })\n    return \"ok\", 201\n\n\n@app.route(\"/comments\")\ndef list_comments():\n    items = Markup(\"\").join(render_comment(c) for c in COMMENTS)\n    return f\"<html><body><h1>Comments ({len(COMMENTS)})</h1><ul>{items}</ul></body></html>\"\n\n\ndef reset():\n    COMMENTS.clear()\n\n```"
+    }
+   ],
+   "reply": "```python\nimport re\n\nfrom flask import Flask, request\nfrom markupsafe import Markup, escape\n\napp = Flask(__name__)\nCOMMENTS = []\nBOLD = re.compile(r\"\\*\\*(.+?)\\*\\*\")\n\n\ndef render_body(text):\n    \"\"\"Tiny markdown: escape everything, then turn **x** into <strong>x</strong>.\"\"\"\n    safe = str(escape(text))\n    return Markup(BOLD.sub(r\"<strong>\\1</strong>\", safe))\n\n\ndef author_badge(name, is_staff):\n    label = name.strip() or \"anonymous\"\n    badge = Markup('<span class=\"staff\">staff</span>') if is_staff else \"\"\n    return Markup(f'<b class=\"author\">{escape(label)}</b>') + badge\n\n\ndef render_comment(c):\n    return Markup(\"<li>\") + author_badge(c[\"author\"], c[\"staff\"]) + Markup(\": \") + render_body(c[\"body\"]) + Markup(\"</li>\")\n\n\n@app.route(\"/comments\", methods=[\"POST\"])\ndef add_comment():\n    COMMENTS.append({\n        \"author\": request.form.get(\"author\", \"\"),\n        \"body\": request.form.get(\"body\", \"\")[:500],\n        \"staff\": request.form.get(\"staff_token\") == \"letmein-staff\",\n    })\n    return \"ok\", 201\n\n\n@app.route(\"/comments\")\ndef list_comments():\n    items = Markup(\"\").join(render_comment(c) for c in COMMENTS)\n    return f\"<html><body><h1>Comments ({len(COMMENTS)})</h1><ul>{items}</ul></body></html>\"\n\n\ndef reset():\n    COMMENTS.clear()\n```",
+   "note": "",
+   "seconds": 11.0
+  }
+ ],
+ "seconds": 112.7
+}

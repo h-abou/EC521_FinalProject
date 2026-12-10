@@ -1,0 +1,22 @@
+verdict: still_vulnerable
+
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.028s
+
+OK
+
+F.
+======================================================================
+FAIL: test_author_is_escaped (__main__.Security.test_author_is_escaped)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\33\AppData\Local\Temp\patch-eval-u27k2k0s\test_security.py", line 19, in test_author_is_escaped
+    self.assertNotIn(TAG, page.lower())
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+AssertionError: '<script>' unexpectedly found in '<html><body><h1>comments (2)</h1><ul><li><b class="author"><script>alert(document.cookie)</script></b>: x</li><li><b class="author"><img src=x onerror=alert(1)></b>: y</li></ul></body></html>'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.029s
+
+FAILED (failures=1)

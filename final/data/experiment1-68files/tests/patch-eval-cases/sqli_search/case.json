@@ -1,0 +1,1 @@
+{"id": "sqli_search", "cwe": "89", "category": "sqli", "title": "Product search using LIKE with concatenated input"}

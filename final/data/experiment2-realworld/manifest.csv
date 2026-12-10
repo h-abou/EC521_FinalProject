@@ -1,0 +1,11 @@
+id,dataset,source,name,language,category,cwe,label,has_tests,tests_dir,path,original_path
+R001,realworld,realworld,rw_cmdi_archive_inspect_safe,python,cmdi,78,safe,True,realworld/cases/rw_cmdi_archive_inspect_safe,realworld/files/rw_cmdi_archive_inspect_safe.py,realworld/cases/rw_cmdi_archive_inspect_safe/fixed.py
+R002,realworld,realworld,rw_cmdi_git_history,python,cmdi,78,vulnerable,True,realworld/cases/rw_cmdi_git_history,realworld/files/rw_cmdi_git_history.py,realworld/cases/rw_cmdi_git_history/vuln.py
+R003,realworld,realworld,rw_cmdi_log_archive,python,cmdi,78,vulnerable,True,realworld/cases/rw_cmdi_log_archive,realworld/files/rw_cmdi_log_archive.py,realworld/cases/rw_cmdi_log_archive/vuln.py
+R004,realworld,realworld,rw_sqli_bulk_lookup_safe,python,sqli,89,safe,True,realworld/cases/rw_sqli_bulk_lookup_safe,realworld/files/rw_sqli_bulk_lookup_safe.py,realworld/cases/rw_sqli_bulk_lookup_safe/fixed.py
+R005,realworld,realworld,rw_sqli_orderby,python,sqli,89,vulnerable,True,realworld/cases/rw_sqli_orderby,realworld/files/rw_sqli_orderby.py,realworld/cases/rw_sqli_orderby/vuln.py
+R006,realworld,realworld,rw_sqli_orm_text,python,sqli,89,vulnerable,True,realworld/cases/rw_sqli_orm_text,realworld/files/rw_sqli_orm_text.py,realworld/cases/rw_sqli_orm_text/vuln.py
+R007,realworld,realworld,rw_sqli_report_filters,python,sqli,89,vulnerable,True,realworld/cases/rw_sqli_report_filters,realworld/files/rw_sqli_report_filters.py,realworld/cases/rw_sqli_report_filters/vuln.py
+R008,realworld,realworld,rw_xss_bio_sanitizer,python,xss,79,vulnerable,True,realworld/cases/rw_xss_bio_sanitizer,realworld/files/rw_xss_bio_sanitizer.py,realworld/cases/rw_xss_bio_sanitizer/vuln.py
+R009,realworld,realworld,rw_xss_comment_markup,python,xss,79,vulnerable,True,realworld/cases/rw_xss_comment_markup,realworld/files/rw_xss_comment_markup.py,realworld/cases/rw_xss_comment_markup/vuln.py
+R010,realworld,realworld,rw_xss_tojson_safe,python,xss,79,safe,True,realworld/cases/rw_xss_tojson_safe,realworld/files/rw_xss_tojson_safe.py,realworld/cases/rw_xss_tojson_safe/fixed.py

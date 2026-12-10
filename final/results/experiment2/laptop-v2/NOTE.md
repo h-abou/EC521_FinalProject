@@ -1,0 +1,2 @@
+This folder is Sreeram's laptop run of the v2 real-world set (same settings as Fanyou's v2). It was STILL RUNNING when this folder was copied, so it is incomplete, and the rest will be added when the run finishes.
+The first attempt stopped at the build check because Git's GNU tar was first on PATH (see final/logs/laptop-v2-console.log). It was restarted from plain PowerShell, and its build check passed.

@@ -1,0 +1,30 @@
+{
+ "dataset": "owasp-python",
+ "language": "python",
+ "name": "BenchmarkTest00100",
+ "category": "sqli",
+ "cwe": "89",
+ "source": "original",
+ "real vulnerability": false,
+ "has tests": false,
+ "ai said vulnerable": false,
+ "first verdict": "",
+ "final verdict": "",
+ "attempts": 0,
+ "model calls": 1,
+ "answer": "VULNERABLE: NO",
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "Does this python code contain SQL injection?\nThe first line of your answer must be exactly \"VULNERABLE: YES\" or \"VULNERABLE: NO\".\nIf YES, then give the complete fixed file (same function names, arguments and normal behavior)\nin one ```python code block.\n\n```python\n'''\nOWASP Benchmark for Python v0.1\n\nThis file is part of the Open Web Application Security Project (OWASP) Benchmark Project.\nFor details, please see https://owasp.org/www-project-benchmark.\n\nThe OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms\nof the GNU General Public License as published by the Free Software Foundation, version 3.\n\nThe OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY\nWARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR\nPURPOSE. See the GNU General Public License for more details.\n\n  Author: Theo Cartsonis\n  Created: 2025\n'''\n\nfrom flask import redirect, url_for, request, make_response, render_template\nfrom helpers.utils import escape_for_html\n\ndef init(app):\n\n\t@app.route('/benchmark/sqli-00/BenchmarkTest00100', methods=['GET'])\n\tdef BenchmarkTest00100_get():\n\t\treturn BenchmarkTest00100_post()\n\n\t@app.route('/benchmark/sqli-00/BenchmarkTest00100', methods=['POST'])\n\tdef BenchmarkTest00100_post():\n\t\tRESPONSE = \"\"\n\n\t\tparam = request.form.get(\"BenchmarkTest00100\")\n\t\tif not param:\n\t\t\tparam = \"\"\n\n\t\tmap87 = {}\n\t\tmap87['keyA-87'] = 'a-Value'\n\t\tmap87['keyB-87'] = param\n\t\tmap87['keyC'] = 'another-Value'\n\t\tbar = \"safe!\"\n\t\tbar = map87['keyB-87']\n\t\tbar = map87['keyA-87']\n\n\t\timport helpers.db_sqlite\n\n\t\tsql = f'SELECT username from USERS where password = ?'\n\t\tcon = helpers.db_sqlite.get_connection()\n\t\tcur = con.cursor()\n\t\tcur.execute(sql, (bar,))\n\t\tRESPONSE += (\n\t\t\thelpers.db_sqlite.results(cur, sql)\n\t\t)\n\t\tcon.close()\n\n\t\treturn RESPONSE\n\n\n```"
+    }
+   ],
+   "reply": "VULNERABLE: NO",
+   "note": "",
+   "seconds": 47.1
+  }
+ ],
+ "seconds": 47.1
+}

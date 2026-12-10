@@ -1,0 +1,27 @@
+﻿Run notes
+=========
+2026-12-09 20:00  one-shot started with per-call limit 900 s and 1 retry on an empty answer.
+2026-12-09 ~21:37 stopped during one-shot row 29 (secllmholmes original/none/CWE-89/p_2.py, unfinished, redone).
+                  From one-shot row 29 on, and for agent and few-shot: per-call limit 240 s, no retry on empty;
+                  a timeout counts as an empty answer ("no answer"). Order changed to oneshot -> agent -> fewshot.
+                  One-shot rows 1-28 ran with 900 s + 1 retry; re-score them post-hoc with the 240 s rule from saved timings
+                  (pipeline-transcripts/oneshot/*.json has each call's seconds).
+2026-12-09 21:34 a stray few-shot run started for a few seconds when the old window was stopped (0 rows); its empty CSV and log were moved to old-tests\.
+
+--- Answer leak fix, 10:45 pm Dec 9 ---
+eval-set/files/patch-eval/sqli_books_vuln.py and sqli_books_fixed.py began with a docstring that gave away the answer
+("Vulnerable: user input is formatted into the SQL string." / "Fixed: parameterized query.").
+A search of all 68 eval files for words like vulnerable/fixed/safe/sanitize/inject/CWE in comments found no other leaks.
+Line 1 of both files was changed to """Delete a book by title.""" (nothing else changed; originals in
+old-tests/before-docstring-fix/eval-files/). Tests re-run: vuln -> still_vulnerable, fixed -> patched (as before).
+One-shot had already done these two files with the old docstring. The agent run was at file 1 of 68 and reads each
+file when it reaches it, so agent and few-shot see the neutral version.
+After run_all.ps1 finishes, rerun_docstringfix.ps1 runs docstringfix_prepare.py for each method: if that method's
+sqli_books transcripts show the old docstring, it backs up the CSV and moves the 2 rows' transcripts and patches to
+old-tests/before-docstring-fix/<method>/, then pipeline.py re-runs just those 2 files (same 240 s settings).
+Logs: logs/<method>-docstringfix.log.
+
+2026-12-10 02:44  Agent run finished (68/68). Few-shot had already started when the agent ended; its partial files were moved to old-tests/fewshot-skipped (few-shot is skipped).
+The automatic sqli_books rerun (rerun_docstringfix.ps1) removed the 2 old one-shot rows, but its PowerShell output pipe broke and the pipeline process was left running without a log.
+I stopped it before it wrote anything and re-ran "pipeline.py --method oneshot" directly (only the 2 sqli_books files were missing); output is in logs/oneshot-docstringfix.log.
+That script's last line also overwrote logs/run_all.log (Tee-Object without -Append), so the earlier START/END lines in it are gone; the per-method logs hold the same information.

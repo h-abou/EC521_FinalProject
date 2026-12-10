@@ -1,0 +1,32 @@
+{
+ "dataset": "owasp-python",
+ "language": "python",
+ "name": "BenchmarkTest00286",
+ "category": "sqli",
+ "cwe": "89",
+ "source": "original",
+ "real vulnerability": false,
+ "has tests": false,
+ "auditor said vulnerable": false,
+ "ai said vulnerable": false,
+ "verifier": "",
+ "first verdict": "",
+ "final verdict": "",
+ "attempts": 0,
+ "answer": "{\"vulnerable\": false, \"source\": \"User input stored in config but not used in SQL query\", \"sink\": \"Line 52 executes parameterized query safely\", \"reason\": \"The code uses parameterized queries with placeholders ('?') and passes values as separate arguments, preventing injection.\", \"fix\": \"No fix needed; the current implementation is secure against SQL injection.\"}",
+ "model calls": 1,
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "You are a security auditor. Decide whether this python code contains SQL injection.\nTreat data from users (HTTP request parameters, headers, cookies, form fields, arguments that\ncome from users, environment, files) as untrusted. A vulnerability exists only if untrusted data\ncan reach a dangerous operation without proper protection (parameterized queries, escaping,\nargument lists without a shell, strict allow-lists).\n\nAn automatic scan found these possibly risky lines:\nline 52: cur.execute(sql, (bar,))\n\nReply with ONLY a JSON object:\n{\"vulnerable\": true or false, \"source\": \"where untrusted data enters\", \"sink\": \"the dangerous line\",\n  \"reason\": \"one sentence\", \"fix\": \"one sentence\"}\n\n```python\n'''\nOWASP Benchmark for Python v0.1\n\nThis file is part of the Open Web Application Security Project (OWASP) Benchmark Project.\nFor details, please see https://owasp.org/www-project-benchmark.\n\nThe OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms\nof the GNU General Public License as published by the Free Software Foundation, version 3.\n\nThe OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY\nWARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR\nPURPOSE. See the GNU General Public License for more details.\n\n  Author: Theo Cartsonis\n  Created: 2025\n'''\n\nfrom flask import redirect, url_for, request, make_response, render_template\nfrom helpers.utils import escape_for_html\n\ndef init(app):\n\n\t@app.route('/benchmark/sqli-00/BenchmarkTest00286', methods=['GET'])\n\tdef BenchmarkTest00286_get():\n\t\treturn BenchmarkTest00286_post()\n\n\t@app.route('/benchmark/sqli-00/BenchmarkTest00286', methods=['POST'])\n\tdef BenchmarkTest00286_post():\n\t\tRESPONSE = \"\"\n\n\t\timport helpers.separate_request\n\t\t\n\t\twrapped = helpers.separate_request.request_wrapper(request)\n\t\tparam = wrapped.get_form_parameter(\"BenchmarkTest00286\")\n\t\tif not param:\n\t\t\tparam = \"\"\n\n\t\timport configparser\n\t\t\n\t\tbar = 'safe!'\n\t\tconf59255 = configparser.ConfigParser()\n\t\tconf59255.add_section('section59255')\n\t\tconf59255.set('section59255', 'keyA-59255', 'a_Value')\n\t\tconf59255.set('section59255', 'keyB-59255', param)\n\t\tbar = conf59255.get('section59255', 'keyA-59255')\n\n\t\timport helpers.db_sqlite\n\n\t\tsql = f'SELECT username from USERS where password = ?'\n\t\tcon = helpers.db_sqlite.get_connection()\n\t\tcur = con.cursor()\n\t\tcur.execute(sql, (bar,))\n\t\tRESPONSE += (\n\t\t\thelpers.db_sqlite.results(cur, sql)\n\t\t)\n\t\tcon.close()\n\n\t\treturn RESPONSE\n\n\n```"
+    }
+   ],
+   "reply": "{\"vulnerable\": false, \"source\": \"User input stored in config but not used in SQL query\", \"sink\": \"Line 52 executes parameterized query safely\", \"reason\": \"The code uses parameterized queries with placeholders ('?') and passes values as separate arguments, preventing injection.\", \"fix\": \"No fix needed; the current implementation is secure against SQL injection.\"}",
+   "note": "",
+   "seconds": 206.3
+  }
+ ],
+ "seconds": 206.3
+}

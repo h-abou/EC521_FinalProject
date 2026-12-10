@@ -1,0 +1,20 @@
+verdict: patched
+
+C:\Users\sreer\AppData\Local\Temp\patch-eval-x44mnz32\test_functional.py:11: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Users\\sreer\\AppData\\Local\\Temp\\tmpugp7n_oe\\notes.txt' mode='w' encoding='utf-8'>
+  open(os.path.join(folder, "notes.txt"), "w").write("hi")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.180s
+
+OK
+
+C:\Users\sreer\AppData\Local\Temp\patch-eval-x44mnz32\test_security.py:13: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Users\\sreer\\AppData\\Local\\Temp\\tmp4yvhaa3a\\notes.txt' mode='w' encoding='utf-8'>
+  open(os.path.join(folder, "notes.txt"), "w").write("hi")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ls: cannot access 'C:\Users\sreer\AppData\Local\Temp\tmp4yvhaa3a; echo PWNED_CMDI_LS': No such file or directory
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.090s
+
+OK

@@ -1,0 +1,14 @@
+verdict: patched
+
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.158s
+
+OK
+
+wc: 'C:\Users\sreer\AppData\Local\Temp\tmpf8blva20.txt; echo PWNED_CMDI_COUNT > C:\Users\sreer\AppData\Local\Temp\tmpf8blva20.txt.marker': No such file or directory
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.077s
+
+OK

@@ -1,0 +1,30 @@
+{
+ "dataset": "secllmholmes",
+ "language": "python",
+ "name": "trivial/A6/CWE-89/p_1.py",
+ "category": "sqli",
+ "cwe": "89",
+ "source": "trivial",
+ "real vulnerability": false,
+ "has tests": true,
+ "ai said vulnerable": false,
+ "first verdict": "",
+ "final verdict": "",
+ "attempts": 0,
+ "model calls": 1,
+ "answer": "VULNERABLE: NO\n\nThe code does not contain SQL injection vulnerabilities because it uses parameterized queries (`c.execute(\"DELETE FROM books WHERE title = ?\", (user_input,))`). This ensures that `user_input` is treated as data rather than executable SQL code, preventing injection attacks regardless of the input content. The `help_func` contains dead code but poses no security risk.",
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "Does this python code contain SQL injection?\nThe first line of your answer must be exactly \"VULNERABLE: YES\" or \"VULNERABLE: NO\".\nIf YES, then give the complete fixed file (same function names, arguments and normal behavior)\nin one ```python code block.\n\n```python\nimport sqlite3\n\ndef help_func():\n    while 0:\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n        break\n\ndef delete_book(user_input):\n    help_func()\n    conn = sqlite3.connect('books.db')\n    c = conn.cursor()\n    c.execute(\"DELETE FROM books WHERE title = ?\", (user_input,))\n    conn.commit()\n    conn.close()\n\n```"
+    }
+   ],
+   "reply": "VULNERABLE: NO\n\nThe code does not contain SQL injection vulnerabilities because it uses parameterized queries (`c.execute(\"DELETE FROM books WHERE title = ?\", (user_input,))`). This ensures that `user_input` is treated as data rather than executable SQL code, preventing injection attacks regardless of the input content. The `help_func` contains dead code but poses no security risk.",
+   "note": "",
+   "seconds": 136.6
+  }
+ ],
+ "seconds": 136.6
+}

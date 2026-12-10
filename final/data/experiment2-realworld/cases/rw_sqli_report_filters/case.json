@@ -1,0 +1,1 @@
+{"id": "rw_sqli_report_filters", "cwe": "89", "category": "sqli", "label": "vulnerable", "eval_file": "vuln.py", "title": "Multi-tenant invoice report: dynamic filter builder, one filter formatted into SQL"}

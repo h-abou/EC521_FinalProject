@@ -1,0 +1,9 @@
+case,category,model,auditor_found_bug,first_try_verdict,final_verdict,attempts,saved_by_retry,model_calls,seconds
+cmdi_count,cmdi,qwen3.5:4b,True,patched,patched,1,False,2,288.9
+cmdi_echo,cmdi,qwen3.5:4b,True,patched,patched,1,False,2,396.0
+cmdi_ls,cmdi,qwen3.5:4b,True,patched,patched,1,False,2,254.7
+sqli_books,sqli,qwen3.5:4b,True,patched,patched,1,False,2,365.0
+sqli_login,sqli,qwen3.5:4b,True,patched,patched,1,False,2,597.6
+sqli_search,sqli,qwen3.5:4b,True,broken,patched,2,True,3,1005.3
+xss_comment,xss,qwen3.5:4b,True,patched,patched,1,False,2,376.0
+xss_profile,xss,qwen3.5:4b,True,patched,patched,1,False,2,482.8

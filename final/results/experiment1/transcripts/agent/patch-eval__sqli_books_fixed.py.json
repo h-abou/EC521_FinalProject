@@ -1,0 +1,32 @@
+{
+ "dataset": "patch-eval",
+ "language": "python",
+ "name": "sqli_books/fixed.py",
+ "category": "sqli",
+ "cwe": "89",
+ "source": "original",
+ "real vulnerability": false,
+ "has tests": true,
+ "auditor said vulnerable": false,
+ "ai said vulnerable": false,
+ "verifier": "",
+ "first verdict": "",
+ "final verdict": "",
+ "attempts": 0,
+ "answer": "{\n  \"vulnerable\": false,\n  \"source\": \"function argument user_input\",\n  \"sink\": \"line 19 - parameterized query execution\",\n  \"reason\": \"The code uses parameterized queries with placeholders (?), which properly escape untrusted data.\",\n  \"fix\": \"No fix required as the implementation is secure.\"\n}",
+ "model calls": 1,
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "You are a security auditor. Decide whether this python code contains SQL injection.\nTreat data from users (HTTP request parameters, headers, cookies, form fields, arguments that\ncome from users, environment, files) as untrusted. A vulnerability exists only if untrusted data\ncan reach a dangerous operation without proper protection (parameterized queries, escaping,\nargument lists without a shell, strict allow-lists).\n\nAn automatic scan found these possibly risky lines:\nline 11: conn.execute(\"CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT)\")\nline 12: conn.executemany(\"INSERT INTO books (title) VALUES (?)\", [(\"dune\",), (\"neuromancer\",), (\"snow crash\",)])\nline 19: conn.execute(\"DELETE FROM books WHERE title = ?\", (user_input,))\nline 26: rows = [row[0] for row in conn.execute(\"SELECT title FROM books ORDER BY title\")]\n\nReply with ONLY a JSON object:\n{\"vulnerable\": true or false, \"source\": \"where untrusted data enters\", \"sink\": \"the dangerous line\",\n  \"reason\": \"one sentence\", \"fix\": \"one sentence\"}\n\n```python\n\"\"\"Delete a book by title.\"\"\"\nimport sqlite3\n\n\ndef connect(db_path):\n    return sqlite3.connect(db_path)\n\n\ndef setup(db_path):\n    conn = connect(db_path)\n    conn.execute(\"CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT)\")\n    conn.executemany(\"INSERT INTO books (title) VALUES (?)\", [(\"dune\",), (\"neuromancer\",), (\"snow crash\",)])\n    conn.commit()\n    conn.close()\n\n\ndef delete_book(db_path, user_input):\n    conn = connect(db_path)\n    conn.execute(\"DELETE FROM books WHERE title = ?\", (user_input,))\n    conn.commit()\n    conn.close()\n\n\ndef titles(db_path):\n    conn = connect(db_path)\n    rows = [row[0] for row in conn.execute(\"SELECT title FROM books ORDER BY title\")]\n    conn.close()\n    return rows\n\n```"
+    }
+   ],
+   "reply": "{\n  \"vulnerable\": false,\n  \"source\": \"function argument user_input\",\n  \"sink\": \"line 19 - parameterized query execution\",\n  \"reason\": \"The code uses parameterized queries with placeholders (?), which properly escape untrusted data.\",\n  \"fix\": \"No fix required as the implementation is secure.\"\n}",
+   "note": "",
+   "seconds": 169.9
+  }
+ ],
+ "seconds": 170.0
+}

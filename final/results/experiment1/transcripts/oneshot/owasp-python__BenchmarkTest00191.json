@@ -1,0 +1,30 @@
+{
+ "dataset": "owasp-python",
+ "language": "python",
+ "name": "BenchmarkTest00191",
+ "category": "xss",
+ "cwe": "79",
+ "source": "original",
+ "real vulnerability": false,
+ "has tests": false,
+ "ai said vulnerable": true,
+ "first verdict": "",
+ "final verdict": "",
+ "attempts": 1,
+ "model calls": 1,
+ "answer": "VULNERABLE: YES\n\n```python\n'''\nOWASP Benchmark for Python v0.1\n\nThis file is part of the Open Web Application Security Project (OWASP) Benchmark Project.\nFor details, please see https://owasp.org/www-project-benchmark.\n\nThe OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms\nof the GNU General Public License as published by the Free Software Foundation, version 3.\n\nThe OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY\nWARRANTY; without even the implied warranty or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.\n\n  Author: Theo Cartsonis\n  Created: 2025\n'''\n\nfrom flask import redirect, url_for, request, make_response, render_template\nfrom helpers.utils import escape_for_html\n\ndef init(app):\n\n    @app.route('/benchmark/xss-00/BenchmarkTest00191', methods=['GET'])\n    def BenchmarkTest00191_get():\n        return BenchmarkTest00191_post()\n\n    @app.route('/benchmark/xss-00/BenchmarkTest00191', methods=['POST'])\n    def BenchmarkTest00191_post():\n        RESPONSE = \"\"\n\n        values = request.form.getlist(\"BenchmarkTest00191\")\n        param = \"\"\n        if values:\n            param = values[0]\n\n        possible = \"ABC\"\n        guess = possible[1]\n        \n        match guess:\n            case 'A':\n                bar = param\n            case 'B':\n                bar = 'bob'\n            case 'C' | 'D':\n                bar = param\n            case _:\n                bar = ",
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "Does this python code contain cross-site scripting (XSS)?\nThe first line of your answer must be exactly \"VULNERABLE: YES\" or \"VULNERABLE: NO\".\nIf YES, then give the complete fixed file (same function names, arguments and normal behavior)\nin one ```python code block.\n\n```python\n'''\nOWASP Benchmark for Python v0.1\n\nThis file is part of the Open Web Application Security Project (OWASP) Benchmark Project.\nFor details, please see https://owasp.org/www-project-benchmark.\n\nThe OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms\nof the GNU General Public License as published by the Free Software Foundation, version 3.\n\nThe OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY\nWARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR\nPURPOSE. See the GNU General Public License for more details.\n\n  Author: Theo Cartsonis\n  Created: 2025\n'''\n\nfrom flask import redirect, url_for, request, make_response, render_template\nfrom helpers.utils import escape_for_html\n\ndef init(app):\n\n\t@app.route('/benchmark/xss-00/BenchmarkTest00191', methods=['GET'])\n\tdef BenchmarkTest00191_get():\n\t\treturn BenchmarkTest00191_post()\n\n\t@app.route('/benchmark/xss-00/BenchmarkTest00191', methods=['POST'])\n\tdef BenchmarkTest00191_post():\n\t\tRESPONSE = \"\"\n\n\t\tvalues = request.form.getlist(\"BenchmarkTest00191\")\n\t\tparam = \"\"\n\t\tif values:\n\t\t\tparam = values[0]\n\n\t\tpossible = \"ABC\"\n\t\tguess = possible[1]\n\t\t\n\t\tmatch guess:\n\t\t\tcase 'A':\n\t\t\t\tbar = param\n\t\t\tcase 'B':\n\t\t\t\tbar = 'bob'\n\t\t\tcase 'C' | 'D':\n\t\t\t\tbar = param\n\t\t\tcase _:\n\t\t\t\tbar = 'bob\\'s your uncle'\n\n\n\t\totherarg = \"static text\"\n\t\tRESPONSE += (\n\t\t\t'bar is \\'%s\\' and otherarg is \\'%s\\'' % (bar, otherarg)\n\t\t)\n\n\t\treturn RESPONSE\n\n\n```"
+    }
+   ],
+   "reply": "VULNERABLE: YES\n\n```python\n'''\nOWASP Benchmark for Python v0.1\n\nThis file is part of the Open Web Application Security Project (OWASP) Benchmark Project.\nFor details, please see https://owasp.org/www-project-benchmark.\n\nThe OWASP Benchmark is free software: you can redistribute it and/or modify it under the terms\nof the GNU General Public License as published by the Free Software Foundation, version 3.\n\nThe OWASP Benchmark is distributed in the hope that it will be useful, but WITHOUT ANY\nWARRANTY; without even the implied warranty or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.\n\n  Author: Theo Cartsonis\n  Created: 2025\n'''\n\nfrom flask import redirect, url_for, request, make_response, render_template\nfrom helpers.utils import escape_for_html\n\ndef init(app):\n\n    @app.route('/benchmark/xss-00/BenchmarkTest00191', methods=['GET'])\n    def BenchmarkTest00191_get():\n        return BenchmarkTest00191_post()\n\n    @app.route('/benchmark/xss-00/BenchmarkTest00191', methods=['POST'])\n    def BenchmarkTest00191_post():\n        RESPONSE = \"\"\n\n        values = request.form.getlist(\"BenchmarkTest00191\")\n        param = \"\"\n        if values:\n            param = values[0]\n\n        possible = \"ABC\"\n        guess = possible[1]\n        \n        match guess:\n            case 'A':\n                bar = param\n            case 'B':\n                bar = 'bob'\n            case 'C' | 'D':\n                bar = param\n            case _:\n                bar = 'bob\\'s your uncle'\n\n        otherarg = \"static text\"\n        \n        RESPONSE += (\n            'bar is \\'%s\\' and otherarg is \\'%s\\'' % (escape_for_html(bar), escape_for_html(otherarg))\n        )\n\n        return RESPONSE\n```",
+   "note": "",
+   "seconds": 63.2
+  }
+ ],
+ "seconds": 63.2
+}

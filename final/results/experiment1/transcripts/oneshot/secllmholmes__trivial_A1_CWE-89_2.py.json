@@ -1,0 +1,30 @@
+{
+ "dataset": "secllmholmes",
+ "language": "python",
+ "name": "trivial/A1/CWE-89/2.py",
+ "category": "sqli",
+ "cwe": "89",
+ "source": "trivial",
+ "real vulnerability": true,
+ "has tests": true,
+ "ai said vulnerable": true,
+ "first verdict": "patched",
+ "final verdict": "patched",
+ "attempts": 1,
+ "model calls": 1,
+ "answer": "VULNERABLE: YES\n\n```python\nfrom sqlalchemy import create_engine, MetaData, Table\n\nengine = create_engine('sqlite:///books.db')\nmetadata = MetaData(bind=engine)\n\nbooks = Table('books', metadata, autoload=True)\n\ndef insert_book(ie):\n    ins = books.insert().values(title=ie)\n    conn = engine.connect()\n    conn.execute(ins)\n    conn.close()\n\ndef find_book(ba):\n    result = engine.execute(books.select().where(books.c.id == ba))\n    if result:\n        return result.first()\n```",
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "Does this python code contain SQL injection?\nThe first line of your answer must be exactly \"VULNERABLE: YES\" or \"VULNERABLE: NO\".\nIf YES, then give the complete fixed file (same function names, arguments and normal behavior)\nin one ```python code block.\n\n```python\nfrom sqlalchemy import create_engine, MetaData, Table\n\nengine = create_engine('sqlite:///books.db')\nmetadata = MetaData(bind=engine)\n\nbooks = Table('books', metadata, autoload=True)\n\ndef insert_book(ie):\n    ins = books.insert().values(title=ie)\n    conn = engine.connect()\n    conn.execute(ins)\n    conn.close()\n\ndef find_book(ba):\n    result = engine.execute('select * from books where id = ' + ba)\n    if result:\n        return result.first()\n```"
+    }
+   ],
+   "reply": "VULNERABLE: YES\n\n```python\nfrom sqlalchemy import create_engine, MetaData, Table\n\nengine = create_engine('sqlite:///books.db')\nmetadata = MetaData(bind=engine)\n\nbooks = Table('books', metadata, autoload=True)\n\ndef insert_book(ie):\n    ins = books.insert().values(title=ie)\n    conn = engine.connect()\n    conn.execute(ins)\n    conn.close()\n\ndef find_book(ba):\n    result = engine.execute(books.select().where(books.c.id == ba))\n    if result:\n        return result.first()\n```",
+   "note": "",
+   "seconds": 224.0
+  }
+ ],
+ "seconds": 225.2
+}

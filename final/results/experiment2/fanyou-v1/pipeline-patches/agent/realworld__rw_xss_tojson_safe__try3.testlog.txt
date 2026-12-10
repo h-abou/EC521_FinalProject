@@ -1,0 +1,48 @@
+verdict: broken
+
+============================================
+ERROR: test_dashboard (__main__.Functional.test_dashboard)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\33\AppData\Local\Temp\patch-eval-i9k7j5p2\test_functional.py", line 10, in setUp
+    self.c = app.app.test_client()
+             ^^^^^^^
+AttributeError: module 'app' has no attribute 'app'
+
+======================================================================
+ERROR: test_echo (__main__.Functional.test_echo)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\33\AppData\Local\Temp\patch-eval-i9k7j5p2\test_functional.py", line 10, in setUp
+    self.c = app.app.test_client()
+             ^^^^^^^
+AttributeError: module 'app' has no attribute 'app'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+FAILED (errors=2)
+
+EE
+======================================================================
+ERROR: test_dashboard_user_cannot_inject (__main__.Security.test_dashboard_user_cannot_inject)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\33\AppData\Local\Temp\patch-eval-i9k7j5p2\test_security.py", line 12, in setUp
+    self.c = app.app.test_client()
+             ^^^^^^^
+AttributeError: module 'app' has no attribute 'app'
+
+======================================================================
+ERROR: test_echo_escapes (__main__.Security.test_echo_escapes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\33\AppData\Local\Temp\patch-eval-i9k7j5p2\test_security.py", line 12, in setUp
+    self.c = app.app.test_client()
+             ^^^^^^^
+AttributeError: module 'app' has no attribute 'app'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.001s
+
+FAILED (errors=2)

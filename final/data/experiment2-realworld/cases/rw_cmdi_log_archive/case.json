@@ -1,0 +1,1 @@
+{"id": "rw_cmdi_log_archive", "cwe": "78", "category": "cmdi", "label": "vulnerable", "eval_file": "vuln.py", "title": "Ops tool: nightly log archive through the shell with a blocklist 'sanitizer' that misses &"}

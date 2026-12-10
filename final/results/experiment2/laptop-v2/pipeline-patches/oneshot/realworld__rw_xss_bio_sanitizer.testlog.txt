@@ -1,0 +1,21 @@
+verdict: still_vulnerable
+
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.055s
+
+OK
+
+F
+======================================================================
+FAIL: test_bio_cannot_inject_html (__main__.Security.test_bio_cannot_inject_html)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\sreer\AppData\Local\Temp\patch-eval-0zxkjqiz\test_security.py", line 22, in test_bio_cannot_inject_html
+    self.assertNotIn(bad, page, f"payload {p!r} was rendered as HTML")
+AssertionError: '<img' unexpectedly found in '<!doctype html>\n<html><head><title>x</title></head>\n<body>\n  <h1>x</h1>\n  <p class="location"></p>\n  <div class="bio">hi <img src=x onerror=alert(1)></div>\n  <a href="/u/x0/edit">edit</a>\n</body></html>' : payload '<img src=x onerror=alert(1)>' was rendered as HTML
+
+----------------------------------------------------------------------
+Ran 1 test in 0.038s
+
+FAILED (failures=1)

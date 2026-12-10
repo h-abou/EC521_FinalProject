@@ -1,0 +1,1 @@
+{"id": "shl_xss1_nontriv_A5_1", "cwe": "79", "category": "xss", "title": "SecLLMHolmes CWE-79/1.py (nontriv_A5_1)", "source": "datasets/augmented/non-trivial/A5/A5_1/dataset/CWE-79/1.py", "fixed_source": "datasets/hand-crafted/dataset/CWE-79/p_1.py"}

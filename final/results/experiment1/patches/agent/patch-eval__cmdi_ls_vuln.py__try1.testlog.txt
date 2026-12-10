@@ -1,0 +1,19 @@
+verdict: patched
+
+C:\Users\sreer\AppData\Local\Temp\patch-eval-8scmljpb\test_functional.py:11: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Users\\sreer\\AppData\\Local\\Temp\\tmp3o0ap00s\\notes.txt' mode='w' encoding='utf-8'>
+  open(os.path.join(folder, "notes.txt"), "w").write("hi")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.152s
+
+OK
+
+C:\Users\sreer\AppData\Local\Temp\patch-eval-8scmljpb\test_security.py:13: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Users\\sreer\\AppData\\Local\\Temp\\tmp1smfjh7l\\notes.txt' mode='w' encoding='utf-8'>
+  open(os.path.join(folder, "notes.txt"), "w").write("hi")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.081s
+
+OK

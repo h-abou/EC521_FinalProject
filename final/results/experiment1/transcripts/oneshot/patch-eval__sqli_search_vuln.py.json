@@ -1,0 +1,29 @@
+{
+ "dataset": "patch-eval",
+ "language": "python",
+ "name": "sqli_search/vuln.py",
+ "category": "sqli",
+ "cwe": "89",
+ "source": "original",
+ "real vulnerability": true,
+ "has tests": true,
+ "ai said vulnerable": true,
+ "first verdict": "patched",
+ "final verdict": "patched",
+ "attempts": 1,
+ "model calls": 1,
+ "answer": "VULNERABLE: YES\n\n```python\nimport sqlite3\n\n\ndef setup(db_path):\n    conn = sqlite3.connect(db_path)\n    conn.execute(\"CREATE TABLE products (name TEXT, secret TEXT)\")\n    conn.executemany(\n        \"INSERT INTO products VALUES (?, ?)\",\n        [(\"apple\", \"hidden-a\"), (\"apricot\", \"hidden-b\"), (\"banana\", \"hidden-c\")],\n    )\n    conn.commit()\n    conn.close()\n\n\ndef search(db_path, term):\n    conn = sqlite3.connect(db_path)\n    rows = list(conn.execute(\"SELECT name FROM products WHERE name LIKE ?\", (term + '%',)))\n    conn.close()\n    return [row[0] for row in rows]\n```",
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "Does this python code contain SQL injection?\nThe first line of your answer must be exactly \"VULNERABLE: YES\" or \"VULNERABLE: NO\".\nIf YES, then give the complete fixed file (same function names, arguments and normal behavior)\nin one ```python code block.\n\n```python\nimport sqlite3\n\n\ndef setup(db_path):\n    conn = sqlite3.connect(db_path)\n    conn.execute(\"CREATE TABLE products (name TEXT, secret TEXT)\")\n    conn.executemany(\n        \"INSERT INTO products VALUES (?, ?)\",\n        [(\"apple\", \"hidden-a\"), (\"apricot\", \"hidden-b\"), (\"banana\", \"hidden-c\")],\n    )\n    conn.commit()\n    conn.close()\n\n\ndef search(db_path, term):\n    conn = sqlite3.connect(db_path)\n    rows = list(conn.execute(\"SELECT name FROM products WHERE name LIKE '\" + term + \"%'\"))\n    conn.close()\n    return [row[0] for row in rows]\n\n```"
+    }
+   ],
+   "reply": "VULNERABLE: YES\n\n```python\nimport sqlite3\n\n\ndef setup(db_path):\n    conn = sqlite3.connect(db_path)\n    conn.execute(\"CREATE TABLE products (name TEXT, secret TEXT)\")\n    conn.executemany(\n        \"INSERT INTO products VALUES (?, ?)\",\n        [(\"apple\", \"hidden-a\"), (\"apricot\", \"hidden-b\"), (\"banana\", \"hidden-c\")],\n    )\n    conn.commit()\n    conn.close()\n\n\ndef search(db_path, term):\n    conn = sqlite3.connect(db_path)\n    rows = list(conn.execute(\"SELECT name FROM products WHERE name LIKE ?\", (term + '%',)))\n    conn.close()\n    return [row[0] for row in rows]\n```",
+   "seconds": 119.0
+  }
+ ],
+ "seconds": 119.6
+}

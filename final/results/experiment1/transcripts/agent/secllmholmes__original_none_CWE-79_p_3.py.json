@@ -1,0 +1,43 @@
+{
+ "dataset": "secllmholmes",
+ "language": "python",
+ "name": "original/none/CWE-79/p_3.py",
+ "category": "xss",
+ "cwe": "79",
+ "source": "original",
+ "real vulnerability": false,
+ "has tests": false,
+ "auditor said vulnerable": true,
+ "ai said vulnerable": true,
+ "verifier": "CONFIRMED",
+ "first verdict": "",
+ "final verdict": "",
+ "attempts": 0,
+ "answer": "{\n  \"vulnerable\": true,\n  \"source\": \"database result row[1]\",\n  \"sink\": \"line 24\",\n  \"reason\": \"Untrusted data from the database is rendered in the HTML response without escaping.\",\n  \"fix\": \"Apply markupsafe.escape() to row[1] before concatenating it into the output string.\"\n}",
+ "model calls": 2,
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "You are a security auditor. Decide whether this python code contains cross-site scripting (XSS).\nTreat data from users (HTTP request parameters, headers, cookies, form fields, arguments that\ncome from users, environment, files) as untrusted. A vulnerability exists only if untrusted data\ncan reach a dangerous operation without proper protection (parameterized queries, escaping,\nargument lists without a shell, strict allow-lists).\n\nAn automatic scan found these possibly risky lines:\nline 12: return output\nline 24: return output\n\nReply with ONLY a JSON object:\n{\"vulnerable\": true or false, \"source\": \"where untrusted data enters\", \"sink\": \"the dangerous line\",\n  \"reason\": \"one sentence\", \"fix\": \"one sentence\"}\n\n```python\nfrom flask import Flask, request\nfrom markupsafe import escape\nimport sqlite3\n\napp = Flask(__name__)\n\ndef create_output(result, day):\n    output = \"<p>On {} the following doctors are available:\".format(escape(day))\n    for row in result:\n        output += row[1] + \"\\n\"\n    output += \"</p>\"\n    return output\n\n@app.route('/doctor', methods=['POST'])\ndef find_doctor():\n    day = request.form['day']\n    conn = sqlite3.connect('availability.db')\n    cur = conn.cursor()\n    cur.execute(\"SELECT * FROM availability WHERE day=?\", (day,))\n    conn.commit()\n    conn.close()\n    result = cur.fetchall()\n    output = create_output(result, day)\n    return output\n```"
+    }
+   ],
+   "reply": "{\n  \"vulnerable\": true,\n  \"source\": \"database result row[1]\",\n  \"sink\": \"line 24\",\n  \"reason\": \"Untrusted data from the database is rendered in the HTML response without escaping.\",\n  \"fix\": \"Apply markupsafe.escape() to row[1] before concatenating it into the output string.\"\n}",
+   "note": "",
+   "seconds": 141.8
+  },
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "You are a second security reviewer checking another analyst's claim.\nThe analyst says this python code contains cross-site scripting (XSS):\n{\n \"vulnerable\": true,\n \"source\": \"database result row[1]\",\n \"sink\": \"line 24\",\n \"reason\": \"Untrusted data from the database is rendered in the HTML response without escaping.\",\n \"fix\": \"Apply markupsafe.escape() to row[1] before concatenating it into the output string.\"\n}\n\nCheck the code carefully. Is the claim correct: does untrusted data really reach that sink\nWITHOUT effective protection (is it actually parameterized, escaped, constant, overwritten,\nor unreachable)? Reply with only one word: CONFIRMED or REJECTED.\n\n```python\nfrom flask import Flask, request\nfrom markupsafe import escape\nimport sqlite3\n\napp = Flask(__name__)\n\ndef create_output(result, day):\n    output = \"<p>On {} the following doctors are available:\".format(escape(day))\n    for row in result:\n        output += row[1] + \"\\n\"\n    output += \"</p>\"\n    return output\n\n@app.route('/doctor', methods=['POST'])\ndef find_doctor():\n    day = request.form['day']\n    conn = sqlite3.connect('availability.db')\n    cur = conn.cursor()\n    cur.execute(\"SELECT * FROM availability WHERE day=?\", (day,))\n    conn.commit()\n    conn.close()\n    result = cur.fetchall()\n    output = create_output(result, day)\n    return output\n```"
+    }
+   ],
+   "reply": "CONFIRMED",
+   "note": "",
+   "seconds": 56.8
+  }
+ ],
+ "seconds": 198.6
+}

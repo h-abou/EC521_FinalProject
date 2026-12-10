@@ -1,0 +1,29 @@
+{
+ "dataset": "patch-eval",
+ "language": "python",
+ "name": "cmdi_ls/fixed.py",
+ "category": "cmdi",
+ "cwe": "78",
+ "source": "original",
+ "real vulnerability": false,
+ "has tests": true,
+ "ai said vulnerable": false,
+ "first verdict": "",
+ "final verdict": "",
+ "attempts": 0,
+ "model calls": 1,
+ "answer": "VULNERABLE: NO",
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "Does this python code contain OS command injection?\nThe first line of your answer must be exactly \"VULNERABLE: YES\" or \"VULNERABLE: NO\".\nIf YES, then give the complete fixed file (same function names, arguments and normal behavior)\nin one ```python code block.\n\n```python\nimport os\n\n\ndef list_names(path):\n    return \"\\n\".join(sorted(os.listdir(path))) + \"\\n\"\n\n```"
+    }
+   ],
+   "reply": "VULNERABLE: NO",
+   "seconds": 15.1
+  }
+ ],
+ "seconds": 15.1
+}

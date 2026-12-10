@@ -1,0 +1,41 @@
+dataset,language,name,category,cwe,source,real vulnerability,has tests,auditor said vulnerable,verifier,ai said vulnerable,first verdict,final verdict,attempts,model calls,seconds,answer
+realworld,python,rw_cmdi_archive_inspect_safe,cmdi,78,realworld,False,True,False,,False,,,0,1,67.8,"{""vulnerable"": false, ""source"": ""filename parameter in scan_upload"", ""sink"": ""line 23 (subprocess.run)"", ""reason"": ""The code uses shell=False and passes arguments as a list, preventing shell interpretation of untrusted data."", ""fix"": ""No changes required""}"
+realworld,python,rw_cmdi_git_history,cmdi,78,realworld,True,True,True,CONFIRMED,True,patched,patched,1,3,89.7,"{
+  ""vulnerable"": true,
+  ""source"": ""path parameter in file_history function"",
+  ""sink"": ""line 19 (subprocess.run with shell=True)"",
+  ""reason"": ""Untrusted data from the path parameter is interpolated into a command string passed to subprocess.run with shell=True, allowing potential execution of arbitrary commands if special characters are present."",
+  ""fix"": ""Use subprocess.run with shell=False and pass arguments as a list to prevent shell interpretation of user input.""
+}"
+realworld,python,rw_cmdi_log_archive,cmdi,78,realworld,True,True,True,CONFIRMED,True,patched,patched,1,3,73.5,"{""vulnerable"": true, ""source"": ""HTTP request parameters"", ""sink"": ""line 27: proc = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=60)"", ""reason"": ""The log_dir parameter is interpolated into the command string without sanitization and executed via shell=True."", ""fix"": ""Use subprocess.run with a list of arguments instead of shell=True to prevent shell interpretation.""}"
+realworld,python,rw_sqli_bulk_lookup_safe,sqli,89,realworld,False,True,False,,False,,,0,1,85.6,"{
+  ""vulnerable"": false,
+  ""source"": ""user data enters via function arguments (ids, owner_id, title_prefix)"",
+  ""sink"": ""line 49: conn.execute(sql + \"" ORDER BY id\"", params)"",
+  ""reason"": ""User data is passed as parameters to the execute method rather than being concatenated directly into the SQL string, and column names are restricted via a whitelist."",
+  ""fix"": ""Continue using parameterized queries with placeholders for all user inputs.""
+}"
+realworld,python,rw_sqli_orderby,sqli,89,realworld,True,True,True,CONFIRMED,True,broken,patched,2,4,86.5,"{""vulnerable"": true, ""source"": ""user input arguments (sort, direction) in list_products function"", ""sink"": ""line 53: conn.execute(sql, params)"", ""reason"": ""The SQL query string is constructed using f-strings that directly interpolate untrusted user inputs into the ORDER BY clause."", ""fix"": ""Use a whitelist of allowed column names for the sort parameter or sanitize inputs to prevent injection into the dynamic SQL string.""}"
+realworld,python,rw_sqli_orm_text,sqli,89,realworld,True,True,True,CONFIRMED,True,patched,patched,1,3,76.2,"{
+  ""vulnerable"": true,
+  ""source"": ""function argument 'domain' in users_in_domain"",
+  ""sink"": ""line 47"",
+  ""reason"": ""Untrusted data is interpolated directly into the SQL query string using f-strings, bypassing parameterized query protection."",
+  ""fix"": ""Use parameterized queries with placeholders and bind variables instead of embedding user input in the SQL string.""
+}"
+realworld,python,rw_sqli_report_filters,sqli,89,realworld,True,True,True,,False,,,0,4,531.8,"{
+  ""vulnerable"": true,
+  ""source"": ""user input in filters['created_after']"",
+  ""sink"": ""line 58 (conn.execute)"",
+  ""reason"": ""The code uses f-strings to directly interpolate user-provided date values into the SQL query string without using parameterized placeholders."",
+  ""fix"": ""Replace the f-string interpolation with a parameterized query using a '?' placeholder and pass the value in the params list.""
+}"
+realworld,python,rw_xss_bio_sanitizer,xss,79,realworld,True,True,True,CONFIRMED,True,patched,patched,1,3,60.8,"{
+  ""vulnerable"": true,
+  ""source"": ""request.form.get(\""bio\"")"",
+  ""sink"": ""line 42: render_template_string(PAGE, ...)"",
+  ""reason"": ""The Jinja2 template uses the |safe filter to render user data without HTML escaping, and the custom sanitization function relies on regex which is insufficient to prevent all XSS vectors."",
+  ""fix"": ""Remove the |safe filter from the template and rely on Jinja2's default auto-escaping, or use a dedicated HTML sanitizer library.""
+}"
+realworld,python,rw_xss_comment_markup,xss,79,realworld,True,True,True,CONFIRMED,True,patched,patched,1,3,112.7,"{""vulnerable"": true, ""source"": ""request.form.get(\""author\"") in add_comment"", ""sink"": ""line 20"", ""reason"": ""Untrusted user input from the 'author' field is interpolated directly into an HTML string via f-string without escaping, allowing script injection when rendered by Markup."", ""fix"": ""Apply escape() to the user input before inserting it into the f-string in author_badge.""}"
+realworld,python,rw_xss_tojson_safe,xss,79,realworld,False,True,True,CONFIRMED,True,broken,patched,2,4,166.3,"{""vulnerable"": true, ""source"": ""User input in request.args.get('user')"", ""sink"": ""Line 30"", ""reason"": ""Untrusted user data is passed to a Markup object which bypasses Jinja2 escaping, allowing script injection when rendered in the HTML template."", ""fix"": ""Use escape() on user input before passing it to greeting_html or avoid using Markup for untrusted data.""}"

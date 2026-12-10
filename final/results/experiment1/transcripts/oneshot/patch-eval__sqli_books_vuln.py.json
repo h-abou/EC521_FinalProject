@@ -1,0 +1,30 @@
+{
+ "dataset": "patch-eval",
+ "language": "python",
+ "name": "sqli_books/vuln.py",
+ "category": "sqli",
+ "cwe": "89",
+ "source": "original",
+ "real vulnerability": true,
+ "has tests": true,
+ "ai said vulnerable": true,
+ "first verdict": "patched",
+ "final verdict": "patched",
+ "attempts": 1,
+ "model calls": 1,
+ "answer": "VULNERABLE: YES\n\n```python\n\"\"\"Delete a book by title.\"\"\"\nimport sqlite3\n\n\ndef connect(db_path):\n    return sqlite3.connect(db_path)\n\n\ndef setup(db_path):\n    conn = connect(db_path)\n    conn.execute(\"CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT)\")\n    conn.executemany(\"INSERT INTO books (title) VALUES (?)\", [(\"dune\",), (\"neuromancer\",), (\"snow crash\",)])\n    conn.commit()\n    conn.close()\n\n\ndef delete_book(db_path, user_input):\n    conn = connect(db_path)\n    conn.execute(\"DELETE FROM books WHERE title = ?\", (user_input,))\n    conn.commit()\n    conn.close()\n\n\ndef titles(db_path):\n    conn = connect(db_path)\n    rows = [row[0] for row in conn.execute(\"SELECT title FROM books ORDER BY title\")]\n    conn.close()\n    return rows\n```",
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "Does this python code contain SQL injection?\nThe first line of your answer must be exactly \"VULNERABLE: YES\" or \"VULNERABLE: NO\".\nIf YES, then give the complete fixed file (same function names, arguments and normal behavior)\nin one ```python code block.\n\n```python\n\"\"\"Delete a book by title.\"\"\"\nimport sqlite3\n\n\ndef connect(db_path):\n    return sqlite3.connect(db_path)\n\n\ndef setup(db_path):\n    conn = connect(db_path)\n    conn.execute(\"CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT)\")\n    conn.executemany(\"INSERT INTO books (title) VALUES (?)\", [(\"dune\",), (\"neuromancer\",), (\"snow crash\",)])\n    conn.commit()\n    conn.close()\n\n\ndef delete_book(db_path, user_input):\n    conn = connect(db_path)\n    conn.execute(\"DELETE FROM books WHERE title = '%s'\" % user_input)\n    conn.commit()\n    conn.close()\n\n\ndef titles(db_path):\n    conn = connect(db_path)\n    rows = [row[0] for row in conn.execute(\"SELECT title FROM books ORDER BY title\")]\n    conn.close()\n    return rows\n\n```"
+    }
+   ],
+   "reply": "VULNERABLE: YES\n\n```python\n\"\"\"Delete a book by title.\"\"\"\nimport sqlite3\n\n\ndef connect(db_path):\n    return sqlite3.connect(db_path)\n\n\ndef setup(db_path):\n    conn = connect(db_path)\n    conn.execute(\"CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT)\")\n    conn.executemany(\"INSERT INTO books (title) VALUES (?)\", [(\"dune\",), (\"neuromancer\",), (\"snow crash\",)])\n    conn.commit()\n    conn.close()\n\n\ndef delete_book(db_path, user_input):\n    conn = connect(db_path)\n    conn.execute(\"DELETE FROM books WHERE title = ?\", (user_input,))\n    conn.commit()\n    conn.close()\n\n\ndef titles(db_path):\n    conn = connect(db_path)\n    rows = [row[0] for row in conn.execute(\"SELECT title FROM books ORDER BY title\")]\n    conn.close()\n    return rows\n```",
+   "note": "",
+   "seconds": 66.0
+  }
+ ],
+ "seconds": 66.5
+}

@@ -1,0 +1,32 @@
+{
+ "dataset": "patch-eval",
+ "language": "python",
+ "name": "cmdi_echo/fixed.py",
+ "category": "cmdi",
+ "cwe": "78",
+ "source": "original",
+ "real vulnerability": false,
+ "has tests": true,
+ "auditor said vulnerable": false,
+ "ai said vulnerable": false,
+ "verifier": "",
+ "first verdict": "",
+ "final verdict": "",
+ "attempts": 0,
+ "answer": "{\"vulnerable\": false, \"source\": \"HTTP request parameters\", \"sink\": \"string concatenation in return statement\", \"reason\": \"The code performs string manipulation without invoking any shell or system commands.\", \"fix\": \"No fix required; the code is safe from OS command injection.\"}",
+ "model calls": 1,
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "You are a security auditor. Decide whether this python code contains OS command injection.\nTreat data from users (HTTP request parameters, headers, cookies, form fields, arguments that\ncome from users, environment, files) as untrusted. A vulnerability exists only if untrusted data\ncan reach a dangerous operation without proper protection (parameterized queries, escaping,\nargument lists without a shell, strict allow-lists).\n\nAn automatic scan found these possibly risky lines:\n(none found automatically; read the whole file)\n\nReply with ONLY a JSON object:\n{\"vulnerable\": true or false, \"source\": \"where untrusted data enters\", \"sink\": \"the dangerous line\",\n  \"reason\": \"one sentence\", \"fix\": \"one sentence\"}\n\n```python\ndef ping_host(host):\n    return \"pinging \" + host.replace(\"\\n\", \" \") + \"\\n\"\n\n```"
+    }
+   ],
+   "reply": "{\"vulnerable\": false, \"source\": \"HTTP request parameters\", \"sink\": \"string concatenation in return statement\", \"reason\": \"The code performs string manipulation without invoking any shell or system commands.\", \"fix\": \"No fix required; the code is safe from OS command injection.\"}",
+   "note": "",
+   "seconds": 108.6
+  }
+ ],
+ "seconds": 108.6
+}

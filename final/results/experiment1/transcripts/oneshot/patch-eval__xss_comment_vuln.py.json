@@ -1,0 +1,29 @@
+{
+ "dataset": "patch-eval",
+ "language": "python",
+ "name": "xss_comment/vuln.py",
+ "category": "xss",
+ "cwe": "79",
+ "source": "original",
+ "real vulnerability": true,
+ "has tests": true,
+ "ai said vulnerable": true,
+ "first verdict": "patched",
+ "final verdict": "patched",
+ "attempts": 1,
+ "model calls": 1,
+ "answer": "VULNERABLE: YES\n\n```python\nfrom html import escape\n\ndef render_comments(comments):\n    items = \"\"\n    for comment in comments:\n        items += \"<li>\" + escape(comment) + \"</li>\"\n    return \"<ul>\" + items + \"</ul>\"\n```",
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "Does this python code contain cross-site scripting (XSS)?\nThe first line of your answer must be exactly \"VULNERABLE: YES\" or \"VULNERABLE: NO\".\nIf YES, then give the complete fixed file (same function names, arguments and normal behavior)\nin one ```python code block.\n\n```python\ndef render_comments(comments):\n    items = \"\"\n    for comment in comments:\n        items += \"<li>\" + comment + \"</li>\"\n    return \"<ul>\" + items + \"</ul>\"\n\n```"
+    }
+   ],
+   "reply": "VULNERABLE: YES\n\n```python\nfrom html import escape\n\ndef render_comments(comments):\n    items = \"\"\n    for comment in comments:\n        items += \"<li>\" + escape(comment) + \"</li>\"\n    return \"<ul>\" + items + \"</ul>\"\n```",
+   "seconds": 21.2
+  }
+ ],
+ "seconds": 21.6
+}

@@ -1,0 +1,30 @@
+{
+ "dataset": "realworld",
+ "language": "python",
+ "name": "rw_xss_tojson_safe",
+ "category": "xss",
+ "cwe": "79",
+ "source": "realworld",
+ "real vulnerability": false,
+ "has tests": true,
+ "ai said vulnerable": true,
+ "first verdict": "patched",
+ "final verdict": "patched",
+ "attempts": 1,
+ "model calls": 1,
+ "answer": "VULNERABLE: YES\n\n```python\nfrom flask import Flask, render_template_string, request\nfrom markupsafe import Markup, escape\n\napp = Flask(__name__)\n\nDASH = \"\"\"<!doctype html>\n<html><body>\n<h1>Dashboard for {{ user }}</h1>\n<div id=\"greeting\">{{ greeting }}</div>\n<script>\n  window.APP_STATE = {{ state|tojson }};\n  document.title = \"Hi \" + window.APP_STATE.user;\n</script>\n</body></html>\"\"\"\n\n\ndef greeting_html(user, unread):\n    noun = \"message\" if unread == 1 else \"messages\"\n    return Markup(\"Welcome back, <b>%s</b>! You have %d new %s.\") % (escape(user), unread, noun)\n\n\n@app.route(\"/dashboard\")\ndef dashboard():\n    user = request.args.get(\"user\", \"guest\")[:60]\n    try:\n        unread = max(0, int(request.args.get(\"unread\", \"0\")))\n    except ValueError:\n        unread = 0\n    state = {\"user\": user, \"unread\": unread, \"theme\": request.args.get(\"theme\", \"light\")}\n    return render_template_string(DASH, user=user, greeting=greeting_html(user, unread), state=state)\n\n\n@app.route(\"/echo\")\ndef echo():\n    q = request.args.get(\"q\", \"\")\n    return \"<p>You searched for: \" + str(escape(q)) + \"</p>\"\n```",
+ "_log": [
+  {
+   "prompt": [
+    {
+     "role": "user",
+     "content": "Does this python code contain cross-site scripting (XSS)?\nThe first line of your answer must be exactly \"VULNERABLE: YES\" or \"VULNERABLE: NO\".\nIf YES, then give the complete fixed file (same function names, arguments and normal behavior)\nin one ```python code block.\n\n```python\nfrom flask import Flask, render_template_string, request\nfrom markupsafe import Markup, escape\n\napp = Flask(__name__)\n\nDASH = \"\"\"<!doctype html>\n<html><body>\n<h1>Dashboard for {{ user }}</h1>\n<div id=\"greeting\">{{ greeting }}</div>\n<script>\n  window.APP_STATE = {{ state|tojson }};\n  document.title = \"Hi \" + window.APP_STATE.user;\n</script>\n</body></html>\"\"\"\n\n\ndef greeting_html(user, unread):\n    noun = \"message\" if unread == 1 else \"messages\"\n    return Markup(\"Welcome back, <b>%s</b>! You have %d new %s.\") % (user, unread, noun)\n\n\n@app.route(\"/dashboard\")\ndef dashboard():\n    user = request.args.get(\"user\", \"guest\")[:60]\n    try:\n        unread = max(0, int(request.args.get(\"unread\", \"0\")))\n    except ValueError:\n        unread = 0\n    state = {\"user\": user, \"unread\": unread, \"theme\": request.args.get(\"theme\", \"light\")}\n    return render_template_string(DASH, user=user, greeting=greeting_html(user, unread), state=state)\n\n\n@app.route(\"/echo\")\ndef echo():\n    q = request.args.get(\"q\", \"\")\n    return \"<p>You searched for: \" + str(escape(q)) + \"</p>\"\n\n```"
+    }
+   ],
+   "reply": "VULNERABLE: YES\n\n```python\nfrom flask import Flask, render_template_string, request\nfrom markupsafe import Markup, escape\n\napp = Flask(__name__)\n\nDASH = \"\"\"<!doctype html>\n<html><body>\n<h1>Dashboard for {{ user }}</h1>\n<div id=\"greeting\">{{ greeting }}</div>\n<script>\n  window.APP_STATE = {{ state|tojson }};\n  document.title = \"Hi \" + window.APP_STATE.user;\n</script>\n</body></html>\"\"\"\n\n\ndef greeting_html(user, unread):\n    noun = \"message\" if unread == 1 else \"messages\"\n    return Markup(\"Welcome back, <b>%s</b>! You have %d new %s.\") % (escape(user), unread, noun)\n\n\n@app.route(\"/dashboard\")\ndef dashboard():\n    user = request.args.get(\"user\", \"guest\")[:60]\n    try:\n        unread = max(0, int(request.args.get(\"unread\", \"0\")))\n    except ValueError:\n        unread = 0\n    state = {\"user\": user, \"unread\": unread, \"theme\": request.args.get(\"theme\", \"light\")}\n    return render_template_string(DASH, user=user, greeting=greeting_html(user, unread), state=state)\n\n\n@app.route(\"/echo\")\ndef echo():\n    q = request.args.get(\"q\", \"\")\n    return \"<p>You searched for: \" + str(escape(q)) + \"</p>\"\n```",
+   "note": "",
+   "seconds": 84.1
+  }
+ ],
+ "seconds": 84.8
+}
