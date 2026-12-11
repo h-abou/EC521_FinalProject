@@ -1,0 +1,9 @@
+run,method,files,model_calls,calls_no_answer,input_tokens,visible_output_tokens,total_tokens,input_per_file,output_per_file,total_per_file,calls_per_file,model_hours
+experiment1,agent,68,129,16,53828,7526,61354,792,111,902,1.9,4.14
+experiment1,oneshot,68,68,5,21534,12126,33660,317,178,495,1.0,2.4
+experiment2\fanyou-v1,agent,10,29,0,22622,4491,27113,2262,449,2711,2.9,0.38
+experiment2\fanyou-v1,oneshot,10,10,0,5199,3867,9066,520,387,907,1.0,0.05
+experiment2\fanyou-v2,agent,10,29,2,20676,4787,25463,2068,479,2546,2.9,0.37
+experiment2\fanyou-v2,oneshot,10,10,0,5199,3867,9066,520,387,907,1.0,0.06
+experiment2\laptop-v2,agent,10,33,24,21811,1615,23426,2181,162,2343,3.3,1.85
+experiment2\laptop-v2,oneshot,10,10,0,5199,4215,9414,520,422,941,1.0,0.15

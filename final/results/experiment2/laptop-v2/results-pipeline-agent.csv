@@ -1,0 +1,29 @@
+dataset,language,name,category,cwe,source,real vulnerability,has tests,auditor said vulnerable,verifier,ai said vulnerable,first verdict,final verdict,attempts,model calls,seconds,answer
+realworld,python,rw_cmdi_archive_inspect_safe,cmdi,78,realworld,False,True,False,,False,,,0,3,726.3,
+realworld,python,rw_cmdi_git_history,cmdi,78,realworld,True,True,True,,False,,,0,4,951.6,"{
+  ""vulnerable"": true,
+  ""source"": ""path parameter in file_history function"",
+  ""sink"": ""line 19 (subprocess.run with shell=True)"",
+  ""reason"": ""Untrusted input 'path' is interpolated into a command string executed with shell=True, allowing potential injection of arbitrary commands via quote breaking or special characters."",
+  ""fix"": ""Change shell=True to False and pass arguments as a list to prevent shell interpretation.""
+}"
+realworld,python,rw_cmdi_log_archive,cmdi,78,realworld,True,True,True,CONFIRMED,True,patched,patched,1,3,250.9,"{
+  ""vulnerable"": true,
+  ""source"": ""HTTP request parameters (log_dir)"",
+  ""sink"": ""line 27: subprocess.run(cmd, shell=True...)"",
+  ""reason"": ""Untrusted data in log_dir is interpolated into a command string without full sanitization and executed with shell=True."",
+  ""fix"": ""Use subprocess.run with shell=False and pass arguments as a list while validating log_dir against an allowlist.""
+}"
+realworld,python,rw_sqli_bulk_lookup_safe,sqli,89,realworld,False,True,False,,False,,,0,3,726.3,
+realworld,python,rw_sqli_orderby,sqli,89,realworld,True,True,False,,False,,,0,3,726.2,
+realworld,python,rw_sqli_orm_text,sqli,89,realworld,True,True,True,CONFIRMED,True,patched,patched,1,3,243.7,"{
+  ""vulnerable"": true,
+  ""source"": ""domain parameter in users_in_domain function"",
+  ""sink"": ""line 47"",
+  ""reason"": ""The untrusted domain variable is interpolated directly into the SQL query string using an f-string, bypassing SQLAlchemy's parameterized query protection."",
+  ""fix"": ""Use parameterized queries by passing the domain as a bound parameter to s.execute instead of interpolating it into the text string.""
+}"
+realworld,python,rw_sqli_report_filters,sqli,89,realworld,True,True,False,,False,,,0,3,726.2,
+realworld,python,rw_xss_bio_sanitizer,xss,79,realworld,True,True,True,CONFIRMED,True,patched,patched,1,5,851.7,"{""vulnerable"": true, ""source"": ""request.form.get('bio')"", ""sink"": ""line 42: return render_template_string(PAGE, p=p, bio=clean_bio(p[\""bio\""]), handle=handle)"", ""reason"": ""The template uses the |safe filter to bypass HTML escaping, and the regex-based sanitization in clean_bio is insufficient to block all XSS vectors like event handlers."", ""fix"": ""Remove the |safe filter from the template and rely on Jinja2's default HTML escaping for user content.""}"
+realworld,python,rw_xss_comment_markup,xss,79,realworld,True,True,False,,False,,,0,3,726.2,
+realworld,python,rw_xss_tojson_safe,xss,79,realworld,False,True,False,,False,,,0,3,726.2,

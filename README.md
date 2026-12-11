@@ -1,117 +1,63 @@
-# EC521 Final Project
+# Can a small local LLM agent find and fix web injection bugs?
 
-Can a team of AI helpers find and fix web security bugs better than asking an AI once?
+EC521 (Cybersecurity), Boston University, final project.
 
-Everything uses one local model, `qwen3.5:4b`, through Ollama. Three bug types: SQL injection, cross-site scripting (XSS) and command injection.
+**Team:** Sreeram Maguluri, Fanyou Wu, Hala Aboushhiwa.
 
-The project has two halves, and each one compares "ask once" against "the team":
+We test whether a small language model running locally (`qwen3.5:4b` through Ollama) can **find** and **fix** three classic injection bugs in Python code: SQL injection (CWE-89), cross-site scripting (CWE-79) and OS command injection (CWE-78). We compare a multi-step agent (AST hints, Auditor, Verifier, Patcher and sandbox tests with retries) against a single one-shot prompt and two classic scanners, Bandit and Semgrep. Every fix is executed: the program must still work and the attack must be blocked.
 
-| | Ask once | The team |
+**Start here: [`final/README.md`](final/README.md).** It has the full method, every results table, the caveats, how to reproduce the runs, and a map of every file.
+
+## Headline results
+
+**Experiment 1: 68 labelled files** (37 vulnerable, 31 safe) from our 9 test programs and their fixed twins, SecLLMHolmes and OWASP Benchmark Python.
+
+| Method | Precision | Recall | F1 |
+|---|---|---|---|
+| Bandit | 0.73 | 0.59 | 0.66 |
+| Semgrep | 0.65 | 0.30 | 0.41 |
+| One-shot prompt | 0.83 | 0.95 | 0.89 |
+| **Agent (ours)** | **0.94** | 0.86 | **0.90** |
+
+Fixing, on the 23 vulnerable programs that have runnable functional and attack tests:
+
+| Method | Fixed | Broken (app no longer works) | Still vulnerable |
+|---|---|---|---|
+| One-shot prompt | 20 of 23 | 2 | 0 |
+| **Agent (ours)** | 20 of 23 | **0** | 0 |
+
+**Experiment 2: 10 realistic programs** of 50 to 90 lines (7 with a hidden bug, 3 safe decoys). The agent fixed **6 of 7** real bugs and one-shot fixed 5 of 7.
+
+**Cost (measured visible tokens, thinking excluded):**
+
+| Set | One-shot | Agent |
 |---|---|---|
-| **Find bugs** (157 files) | `baseline.py`, `fewshot.py` | `agent_detect.py` |
-| **Fix bugs** (9 programs) | `patch-eval/patch_baseline.py` | `patch-eval/agent_loop.py` |
+| Experiment 1 (68 files) | 33,660 | 61,354 |
+| Experiment 2 (10 programs), v1 | 9,066 | 27,113 |
+| Experiment 2 (10 programs), v2 | 9,066 | 25,463 |
 
-## The test files
+In short: the agent matches one-shot on detection F1, raises far fewer false alarms (2 vs 7) and broke no program in experiment 1 (vs 2 for one-shot), at about 2 to 3 times the tokens. All 5 bugs the agent missed in experiment 1 were 4-minute timeouts on a laptop GPU, not wrong judgements. See the caveats in [`final/README.md`](final/README.md#4-honest-caveats).
 
-**157 files for finding bugs.** 125 Python files from [OWASP Benchmark for Python](https://github.com/OWASP-Benchmark/BenchmarkPython) (`BenchmarkPython/`, a submodule) and 32 JavaScript files from GitHub's CodeQL examples (`js-examples/`). The answer keys are `BenchmarkPython/expectedresults-0.1.csv` and `javascript-answers.csv`. Many of the JavaScript files contain comments like `// BAD:` that give the answer away, so every script strips those comments before showing the code to the model (see `datasets.py`).
+## Repository layout
 
-**9 programs for fixing bugs.** In `patch-eval/cases/`, three per bug type. Each folder has `vuln.py` (the bug), `fixed.py` (a known-good fix), `test_functional.py` (normal use still works) and `test_security.py` (the attack is blocked). The 157 files above can't run on their own, so fixes are scored on these 9 instead.
-
-| Case | Bug | What varies |
-|---|---|---|
-| `sqli_books` | SQL injection | User text is pasted into a `DELETE` with `%` formatting |
-| `sqli_login` | SQL injection | Username and password are concatenated into a `SELECT` |
-| `sqli_search` | SQL injection | Search text is concatenated into a `LIKE` query |
-| `xss_hello` | XSS | A username is concatenated into HTML |
-| `xss_profile` | XSS | Name and bio are concatenated into a page |
-| `xss_comment` | XSS | A list of comments is concatenated into `<li>` tags |
-| `cmdi_ls` | Command injection | A path is concatenated into `ls` through the shell |
-| `cmdi_echo` | Command injection | A host name is concatenated into `echo` through the shell |
-| `cmdi_count` | Command injection | A path is concatenated into `wc -l` through the shell |
-
-## How the team works
-
-**Finding bugs** (`agent_detect.py`), for each file:
-
-1. Code scan, no AI: Python's parser (AST) lists calls to risky functions such as `cursor.execute` or `subprocess.run`. For JavaScript, a pattern search does the same.
-2. Auditor: the model reads the code and the risky lines and writes a JSON report (vulnerable or not, where the input comes from, the dangerous line, why).
-3. Verifier: if the auditor says "vulnerable", a second call checks the claim and answers CONFIRMED or REJECTED. This is meant to cut false alarms.
-
-The results file keeps the auditor's answer and the final answer, so you can show what the verifier adds.
-
-**Fixing bugs** (`patch-eval/agent_loop.py`), for each program:
-
-1. Auditor: writes a JSON report (function, line, dangerous call, how to fix it).
-2. Patcher: rewrites the file from the report.
-3. Sandbox: runs the functional and security tests on the new file in a temporary folder.
-4. Retry loop: if the tests fail, the result and test output go back to the patcher, for up to 2 more tries.
-
-## Setup
-
-Use a Mac or Linux machine. On Windows, `cmdi_ls` fails even with a correct fix, because Windows has no `ls` command.
-
-1. Install Python 3 and [Ollama](https://ollama.com), and keep the Ollama app open.
-2. Get the model:
-
-   ```bash
-   ollama pull qwen3.5:4b
-   ollama list        # qwen3.5:4b must be listed
-   ```
-
-3. Clone the repo with the Python benchmark:
-
-   ```bash
-   git clone --recurse-submodules https://github.com/h-abou/EC521_FinalProject.git
-   cd EC521_FinalProject
-   ls BenchmarkPython/testcode | head    # must not be empty
-   ```
-
-   If it's empty, run `git submodule update --init --recursive`.
-
-## Run everything, in order
-
-Run one script at a time, since the model can only do one job at a time. Keep the laptop plugged in and stop it from sleeping. Each script prints its scores at the end and saves a CSV.
-
-| # | Command (from the project folder) | What it does | Output | Rough time |
-|---|---|---|---|---|
-| 0 | `python3 patch-eval/run_eval.py` | Checks the tests themselves, no AI. Every `vuln.py` must show `still_vulnerable` and every `fixed.py` `patched`. | `patch-eval/results-patch.csv` | 1 minute |
-| 1 | `python3 baseline.py` | Find bugs, ask once | `results.csv` | hours |
-| 2 | `python3 fewshot.py` | Find bugs, ask once with examples (skips the 6 example files) | `results-fewshot.csv` | hours |
-| 3 | `python3 agent_detect.py` | Find bugs, the team | `results-agent-detect.csv` | longest (up to 2 calls per file) |
-| 4 | `python3 baseline_nine.py` | Optional: find bugs, ask once, on the 9 programs (18 files) | `results-nine.csv` | minutes |
-| 5 | `python3 fewshot_nine.py` | Optional: same with examples | `results-nine-fewshot.csv` | minutes |
-| 6 | `cd patch-eval && python3 patch_baseline.py` | Fix bugs, ask once | `patch-eval/results-patch-baseline.csv`, fixes in `patch-eval/patches/` | ~30 minutes |
-| 7 | `cd patch-eval && python3 agent_loop.py` | Fix bugs, the team with retries | `patch-eval/results-agent.csv`, fixes and full transcripts in `patch-eval/patches-agent/` | ~1 hour |
-
-Tips:
-
-- Add `2>&1 | tee <name>-log.txt` to any command to keep a copy of what it prints.
-- `baseline.py` and `fewshot.py` start their CSV over on every run. `agent_detect.py` picks up where it stopped, so to start it from scratch, delete `results-agent-detect.csv` first.
-- If the model times out on one file, the scripts note the error and move on. Check the "empty or error" count each script prints at the end.
-
-## What goes in the report
-
-| Proposal metric | Where it comes from |
+| Path | What it is |
 |---|---|
-| Detection precision and recall, ask once | `results.csv`, `results-fewshot.csv` |
-| Precision and recall improvement from the team | `results-agent-detect.csv` (auditor only and full team) against step 1 |
-| Patch failure rate, ask once | `patch-eval/results-patch-baseline.csv` (share not `patched`) |
-| Patch pass rate, the team | `patch-eval/results-agent.csv`, `final_verdict` column |
-| Closed-loop convergence | `patch-eval/results-agent.csv`, `saved_by_retry` column |
-| Execution overhead | `model calls` / `model_calls` and `seconds` columns in the agent and patch CSVs |
+| [`final/`](final/) | **The final project.** Code, data, results, transcripts, logs and token counts behind the report. |
+| [`final/code/`](final/code/) | Scripts used for the final runs (`pipeline.py` is the one-shot and agent runner). |
+| [`final/data/`](final/data/) | The 68-file set and the 10 real-world programs, exactly as the model saw them, with tests. |
+| [`final/results/`](final/results/) | Every result CSV, patch, test log and model transcript, plus measured token counts. |
+| [`EARLY_WORK.md`](EARLY_WORK.md) | The first project plan (157-file detection set). Describes the top-level scripts below. Not used for the final results. |
+| `baseline.py`, `fewshot.py`, `agent_detect.py`, `*_nine.py`, `datasets.py` | Early detection scripts from the first plan. |
+| `patch-eval/` | Our 9 runnable test programs (vulnerable version, fixed version, functional test, attack test) and the early patch scripts. |
+| `js-examples/`, `javascript-answers.csv` | CodeQL JavaScript examples from the first plan. |
+| `BenchmarkPython/` | OWASP Benchmark for Python (git submodule). |
 
-To compare ask-once with the team fairly, compute both on the same 151 files: leave out the 6 JavaScript files `fewshot.py` uses as examples.
+Clone with the submodule:
 
-State these changes from the proposal plainly:
+```bash
+git clone --recurse-submodules https://github.com/h-abou/EC521_FinalProject.git
+```
 
-- The detection set is 157 files from OWASP Benchmark Python and CodeQL JavaScript, not 100 files from OWASP and Juliet. Juliet is mostly C, C++ and Java, which don't match the Python and JavaScript web bugs studied here.
-- Fixes are scored on 9 runnable Python programs, not on the detection files, which can't run on their own.
-- The sandbox is a temporary folder on the same machine, not an isolated container.
-- Every prompt names the bug type to look for, for both ask-once and the team.
+## Other branches
 
-## If it errors
-
-- `ollama: command not found`: install Ollama and open a new terminal.
-- `Connection refused` or port `11434`: open the Ollama app.
-- `FileNotFoundError` for `BenchmarkPython`: run the submodule step in Setup.
-- A run looks frozen: the first file loads the model, which can take a few minutes. Stop with Ctrl+C only if nothing prints for about 10 minutes.
+`sreeram-results`, `realworld-kit`, `realworld-kit-v2`, `fanyou-collectdata`, `fanyou-realworld-results` and `fanyou-realworld-results-v2` hold the working branches the runs were made from. Everything used in the report is copied into `final/` on `main`.

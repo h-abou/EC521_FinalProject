@@ -2,9 +2,9 @@
 
 Team: Sreeram Maguluri, Fanyou Wu, Hala Aboushhiwa.
 
-**How to review:** open the slides Sreeram shared (EC521_LLM_Vuln_Agent.pptx) next to this README. Every number on the slides comes from the CSVs here, and `code/build_deck.py` is the script that computes them.
+**How to review:** read this README next to the final report. Every number in the report and on the slides comes from the CSVs in `results/`. `code/build_deck.py` computes the detection, fixing and cost numbers, and `code/count_tokens.py` computes the token counts.
 
-This folder holds everything behind the final presentation: the code that was actually run, the data exactly as the model saw it, every result file, every prompt and answer, the run logs and the trials we did not use. The numbers in the results section below are computed from the CSVs in `results/`. They were not typed by hand.
+This folder holds everything behind the final report and presentation: the code that was actually run, the data exactly as the model saw it, every result file, every prompt and answer, the run logs and the trials we did not use. The numbers in the results section below are computed from the CSVs in `results/`. They were not typed by hand.
 
 ## 1. What the project is
 
@@ -80,7 +80,7 @@ Research questions:
 - One-shot looked almost perfect on short textbook files, so we needed harder code.
 - The TA also asked for coverage of the three types with variation within each.
 - We wrote 10 programs of 50-90 lines: 7 have a real bug hidden among safe code, and 3 are decoys that look dangerous but are safe.
-- Fanyou ran them on his GPU with the same model and settings (v1).
+- Fanyou ran them on a separate GPU machine with the same model and settings (v1).
 - v1 lost several agent answers to empty model replies. So v2 changes one thing for both methods: if the model returns an empty reply, ask again, up to 2 times (`EC521_EMPTY_RETRIES=2`).
 
 ## 3. Results
@@ -131,6 +131,21 @@ Research questions:
 
 Bandit and Semgrep scan all 68 files in seconds.
 
+### Token usage (measured)
+
+Tokens were counted after the runs from the saved transcripts with the real Qwen3.5 tokenizer (`code/count_tokens.py`). Input tokens are each call's messages passed through the model's chat template, which is what Ollama feeds the model. Output tokens are the visible reply only: the `<think>` text was not saved, so thinking tokens are **not** included, and the true totals are higher.
+
+| Run | Method | Files | Model calls | Input tokens | Visible output tokens | Total | Total per file |
+|---|---|---|---|---|---|---|---|
+| Experiment 1 (68 files) | One-shot | 68 | 68 | 21,534 | 12,126 | **33,660** | 495 |
+| Experiment 1 (68 files) | Agent | 68 | 129 | 53,828 | 7,526 | **61,354** | 902 |
+| Experiment 2, Fanyou v1 | One-shot | 10 | 10 | 5,199 | 3,867 | **9,066** | 907 |
+| Experiment 2, Fanyou v1 | Agent | 10 | 29 | 22,622 | 4,491 | **27,113** | 2,711 |
+| Experiment 2, Fanyou v2 | One-shot | 10 | 10 | 5,199 | 3,867 | **9,066** | 907 |
+| Experiment 2, Fanyou v2 | Agent | 10 | 29 | 20,676 | 4,787 | **25,463** | 2,546 |
+
+The agent uses about 1.8 times the visible tokens of one-shot on experiment 1 and about 3 times on the real-world set. Per-call counts are in `results/token-usage/token-usage-per-call.csv`, and the summary, including the supplementary laptop run, is in `results/token-usage/token-usage-summary.csv`.
+
 ### Experiment 2: the 10 real-world programs (final verdict per program)
 
 | Program | Real bug? | Fanyou v1 one-shot | Fanyou v1 agent | Fanyou v2 (empty-reply retry) one-shot | Fanyou v2 (empty-reply retry) agent |
@@ -155,7 +170,9 @@ Bandit and Semgrep scan all 68 files in seconds.
 | Fanyou v2 (empty-reply retry) | Agent | 6 | 0.86 / 0.86 / 0.86 | 1 |
 | Fanyou v2 (empty-reply retry) | Agent, Auditor only | - | 0.88 / 1.00 / 0.93 | 1 |
 
-Laptop v2 (the same v2 set run again on Sreeram's laptop) was still running when this folder was made. What existed at that time is in `results/experiment2/laptop-v2/`, and the rest will be added later.
+**The report uses Fanyou v2 for experiment 2:** the agent fixed 6 of 7 real bugs and one-shot fixed 5 of 7.
+
+Laptop v2 (the same v2 set run again on Sreeram's slower laptop GPU) finished and is kept in `results/experiment2/laptop-v2/`, but it is not used in the report. 24 of the agent's 33 calls hit the 4-minute cap there, so it measures the laptop's speed more than the method. See its `NOTE.md`.
 
 ## 4. Honest caveats
 
@@ -191,6 +208,14 @@ python -m venv .venv-eval
 .venv-eval\Scripts\python summarize_results.py
 ```
 
+**Token counts** (needs `pip install transformers`, which downloads the `Qwen/Qwen3.5-4B` tokenizer from Hugging Face). Point it at a folder holding the `results-pipeline-*.csv` files and `pipeline-transcripts/` of each run, such as `final/results`:
+
+```powershell
+python final\code\count_tokens.py final\results
+```
+
+It writes `token-usage-per-call.csv` and `token-usage-summary.csv` into that folder.
+
 `run_all.ps1` runs the LLM methods one after another and resumes where it stopped. Its few-shot step was not used. **The patch-eval command-injection tests need Git's `usr\bin` on PATH** (they call `ls` and `wc`). `run_all.ps1` adds it.
 
 **Experiment 2.** Use branch `realworld-kit-v2` (also copied into `final/code/realworld-kit`), and follow `RUN_REALWORLD_V2.md`:
@@ -213,6 +238,7 @@ final/
     build_eval_set.py            builds the 68-file eval set
     summarize_results.py         per-file summary CSVs, timeouts, timing
     build_deck.py                computes every number in the slides from the CSVs
+    count_tokens.py              measured token counts from the saved transcripts (Qwen3.5 tokenizer)
     run_all.ps1, rerun_docstringfix.ps1, docstringfix_prepare.py, collect_results.ps1
     requirements.txt
     patch-eval/run_eval.py       test runner (functional + attack test) for our 9 programs
@@ -233,7 +259,8 @@ final/
       transcripts/               every prompt and every model answer, per file
     experiment2/
       fanyou-v1/, fanyou-v2/     Fanyou's runs
-      laptop-v2/                 Sreeram's laptop run (in progress when this was made)
+      laptop-v2/                 Sreeram's laptop run (finished, supplementary, not used in the report)
+    token-usage/                 measured token counts: per call and summary
   logs/                          notes.txt (settings change log) and per-method run logs
   old-tests/                     NOT USED in the results: few-shot partial run, files before the docstring fix, earlier trial runs
 ```
